@@ -3,7 +3,6 @@ package tools
 
 import (
 	"github.com/mark3labs/mcp-go/server"
-	eosclient "go.eoscloud.io/eoscloud-mcp/internal/client"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/auditlog"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/billing"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/organization"
@@ -11,8 +10,15 @@ import (
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/search"
 )
 
-// RegisterAll registers all eos cloud MCP tools on the provided server.
-func RegisterAll(s *server.MCPServer, client sdk.Client) {
+// RegisterAll registers the eos cloud MCP tools on s. Every handler calls the
+// eos cloud API through client, with the identity client was built with.
+// Load balancer and network peering tools are registered only when the
+// matching option is passed. RegisterAll reads no global configuration.
+func RegisterAll(s *server.MCPServer, client sdk.Client, opts ...Option) {
+	var o options
+	for _, opt := range opts {
+		opt(&o)
+	}
 	registerBlockTools(s, client)
 	registerDistrictTools(s, client)
 	registerProductTools(s, client)
@@ -35,10 +41,10 @@ func RegisterAll(s *server.MCPServer, client sdk.Client) {
 	registerObjectStorageDistrictTools(s, client)
 	registerObjectStorageProductTools(s, client)
 	registerVMGroupTools(s, client)
-	if eosclient.FeatureEnabled(eosclient.FlagLoadBalancers) {
+	if o.loadBalancers {
 		registerLoadBalancerTools(s, client)
 	}
-	if eosclient.FeatureEnabled(eosclient.FlagNetworkPeerings) {
+	if o.networkPeerings {
 		registerNetworkPeeringTools(s, client)
 	}
 

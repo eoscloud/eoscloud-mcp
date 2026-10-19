@@ -4,21 +4,11 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/spf13/viper"
-	eosclient "go.eoscloud.io/eoscloud-mcp/internal/client"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk/mocks"
 	computemodel "go.eoscloud.io/go-eoscloud/eoscloud/compute/model"
 	"go.eoscloud.io/go-eoscloud/pkg/api"
 	"go.uber.org/mock/gomock"
 )
-
-// enableNetworkPeeringsFeature flips the network-peerings flag on for the test's duration.
-func enableNetworkPeeringsFeature(t *testing.T) {
-	t.Helper()
-	eosclient.SetupFeatureFlags()
-	viper.Set(eosclient.ViperKeyFeatureNetworkPeerings, true)
-	t.Cleanup(func() { viper.Set(eosclient.ViperKeyFeatureNetworkPeerings, false) })
-}
 
 // networkPeeringTestCtx holds the common mocks wired for network peering handler tests.
 type networkPeeringTestCtx struct {
@@ -29,7 +19,6 @@ type networkPeeringTestCtx struct {
 
 func newNetworkPeeringTestCtx(t *testing.T) *networkPeeringTestCtx {
 	t.Helper()
-	enableNetworkPeeringsFeature(t)
 	ctrl := gomock.NewController(t)
 	client := mocks.NewMockClient(ctrl)
 	networkPeering := mocks.NewMockNetworkPeeringClient(ctrl)
@@ -53,7 +42,7 @@ func TestNetworkPeeringList(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().List(gomock.Any(), gomock.Any()).Return(fakeNetworkPeeringPage(), nil)
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_list", map[string]any{})
 		text := assertResultText(t, res, err)
 
@@ -68,7 +57,7 @@ func TestNetworkPeeringList(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().List(gomock.Any(), gomock.Any()).Return(nil, errors.New("network peerings unavailable"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_list", map[string]any{})
 		assertResultError(t, res, err, "network peerings unavailable")
 	})
@@ -80,7 +69,7 @@ func TestNetworkPeeringGet(t *testing.T) {
 		tc.networkPeering.EXPECT().Get(gomock.Any(), "ng-abc", gomock.Any()).
 			Return(fakeNetworkPeering("ng-abc", "test-group"), nil)
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_get", map[string]any{"id": "ng-abc"})
 		text := assertResultText(t, res, err)
 
@@ -95,7 +84,7 @@ func TestNetworkPeeringGet(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().Get(gomock.Any(), "bad-id", gomock.Any()).Return(nil, errors.New("not found"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_get", map[string]any{"id": "bad-id"})
 		assertResultError(t, res, err, "not found")
 	})
@@ -112,7 +101,7 @@ func TestNetworkPeeringCreate(t *testing.T) {
 				return fakeNetworkPeering("ng-new", req.Name), nil
 			})
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_create", map[string]any{
 			"name":        "my-group",
 			"description": "a group",
@@ -144,7 +133,7 @@ func TestNetworkPeeringCreate(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().Create(gomock.Any(), gomock.Any()).Return(nil, errors.New("quota exceeded"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_create", map[string]any{
 			"name":        "x",
 			"district_id": "district-1",
@@ -159,7 +148,7 @@ func TestNetworkPeeringUpdate(t *testing.T) {
 		tc.networkPeering.EXPECT().Update(gomock.Any(), "ng-1", gomock.Any()).
 			Return(fakeNetworkPeering("ng-1", "updated"), nil)
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_update", map[string]any{
 			"id":   "ng-1",
 			"name": "updated",
@@ -171,7 +160,7 @@ func TestNetworkPeeringUpdate(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().Update(gomock.Any(), "ng-1", gomock.Any()).Return(nil, errors.New("conflict"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_update", map[string]any{
 			"id": "ng-1", "name": "updated",
 		})
@@ -185,7 +174,7 @@ func TestNetworkPeeringPatch(t *testing.T) {
 		tc.networkPeering.EXPECT().UpdatePartial(gomock.Any(), "ng-2", gomock.Any()).
 			Return(fakeNetworkPeering("ng-2", "patched"), nil)
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_patch", map[string]any{
 			"id":          "ng-2",
 			"description": "patched desc",
@@ -197,7 +186,7 @@ func TestNetworkPeeringPatch(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().UpdatePartial(gomock.Any(), "ng-2", gomock.Any()).Return(nil, errors.New("patch failed"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_patch", map[string]any{"id": "ng-2"})
 		assertResultError(t, res, err, "patch failed")
 	})
@@ -216,7 +205,7 @@ func TestNetworkPeeringAddMember(t *testing.T) {
 				return fakeNetworkPeering("ng-1", "my-group"), nil
 			})
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_add_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -235,7 +224,7 @@ func TestNetworkPeeringAddMember(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().AddMember(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("not found"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_add_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -257,7 +246,7 @@ func TestNetworkPeeringRemoveMember(t *testing.T) {
 				return fakeNetworkPeering("ng-1", "my-group"), nil
 			})
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_remove_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -276,7 +265,7 @@ func TestNetworkPeeringRemoveMember(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().RemoveMember(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("not a member"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_remove_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -290,7 +279,7 @@ func TestNetworkPeeringDelete(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().Delete(gomock.Any(), "ng-del").Return(nil)
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_delete", map[string]any{"id": "ng-del"})
 		text := assertResultText(t, res, err)
 		if text == "" {
@@ -302,7 +291,7 @@ func TestNetworkPeeringDelete(t *testing.T) {
 		tc := newNetworkPeeringTestCtx(t)
 		tc.networkPeering.EXPECT().Delete(gomock.Any(), "ng-del").Return(errors.New("in use"))
 
-		s := newTestServer(t, tc.client)
+		s := newTestServer(t, tc.client, WithNetworkPeerings())
 		res, err := callTool(t, s, "eos_compute_network_peering_delete", map[string]any{"id": "ng-del"})
 		assertResultError(t, res, err, "in use")
 	})
@@ -310,20 +299,14 @@ func TestNetworkPeeringDelete(t *testing.T) {
 
 func TestNetworkPeeringToolsGatedByFeatureFlag(t *testing.T) {
 	t.Run("DisabledByDefault", func(t *testing.T) {
-		eosclient.SetupFeatureFlags()
-		viper.Set(eosclient.ViperKeyFeatureNetworkPeerings, false)
-		t.Cleanup(func() { viper.Set(eosclient.ViperKeyFeatureNetworkPeerings, false) })
-
 		s := newTestServer(t, nil)
 		if s.GetTool("eos_compute_network_peering_list") != nil {
 			t.Error("expected eos_compute_network_peering_list to be absent when the network-peerings flag is disabled")
 		}
 	})
 
-	t.Run("EnabledByFlag", func(t *testing.T) {
-		enableNetworkPeeringsFeature(t)
-
-		s := newTestServer(t, nil)
+	t.Run("EnabledByOption", func(t *testing.T) {
+		s := newTestServer(t, nil, WithNetworkPeerings())
 		if s.GetTool("eos_compute_network_peering_list") == nil {
 			t.Error("expected eos_compute_network_peering_list to be registered when the network-peerings flag is enabled")
 		}

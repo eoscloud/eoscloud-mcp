@@ -12,10 +12,10 @@ import (
 )
 
 // newTestServer builds a minimal MCP server with tool capabilities.
-func newTestServer(t *testing.T, client sdk.Client) *server.MCPServer {
+func newTestServer(t *testing.T, client sdk.Client, opts ...Option) *server.MCPServer {
 	t.Helper()
 	s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
-	RegisterAll(s, client)
+	RegisterAll(s, client, opts...)
 	return s
 }
 

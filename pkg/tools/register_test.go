@@ -4,7 +4,10 @@ import (
 	"testing"
 
 	"github.com/mark3labs/mcp-go/server"
+	"github.com/open-feature/go-sdk/openfeature"
+	"github.com/open-feature/go-sdk/openfeature/memprovider"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // expectedTools is the authoritative set of tool names that must be present
@@ -85,4 +88,39 @@ func TestRegisterAllExcludesAuthTools(t *testing.T) {
 	for _, name := range []string{"eos_login_start", "eos_login_complete", "eos_logout", "eos_whoami"} {
 		assert.NotContains(t, s.ListTools(), name, "auth tool %q must not be part of the exported package", name)
 	}
+}
+
+func TestRegisterAllFeatureOptions(t *testing.T) {
+	gated := []string{"eos_compute_load_balancer_list", "eos_compute_network_peering_list"}
+
+	t.Run("GatedToolsAbsentWithoutOptions", func(t *testing.T) {
+		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
+		RegisterAll(s, nil)
+		for _, name := range gated {
+			assert.NotContains(t, s.ListTools(), name)
+		}
+	})
+
+	t.Run("OptionsEnableGatedTools", func(t *testing.T) {
+		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
+		RegisterAll(s, nil, WithLoadBalancers(), WithNetworkPeerings())
+		for _, name := range gated {
+			assert.Contains(t, s.ListTools(), name)
+		}
+	})
+
+	t.Run("GlobalOpenFeatureProviderIsIgnored", func(t *testing.T) {
+		provider := memprovider.NewInMemoryProvider(map[string]memprovider.InMemoryFlag{
+			"load-balancers":   {Key: "load-balancers", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
+			"network-peerings": {Key: "network-peerings", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
+		})
+		require.NoError(t, openfeature.SetProviderAndWait(provider))
+		t.Cleanup(func() { _ = openfeature.SetProviderAndWait(openfeature.NoopProvider{}) })
+
+		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
+		RegisterAll(s, nil)
+		for _, name := range gated {
+			assert.NotContains(t, s.ListTools(), name, "RegisterAll must not consult the global OpenFeature provider")
+		}
+	})
 }

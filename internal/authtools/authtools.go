@@ -81,9 +81,9 @@ func popSession(id string) (*deviceSession, bool) {
 	return s, ok
 }
 
-// registerAuthTools registers the auth-related MCP tools on the server.
-// The eoscloud client parameter is accepted for consistency but not used by
-// these tools — they operate directly on the auth layer.
+// Register registers the auth-related MCP tools (login, logout, whoami) on
+// the server. The tools operate directly on the auth layer, so Register takes
+// no eos cloud client.
 func Register(s *server.MCPServer) {
 	s.AddTool(
 		mcp.NewTool("eos_login_start",
