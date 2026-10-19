@@ -10,8 +10,8 @@ import (
 
 	"github.com/mark3labs/mcp-go/server"
 	"go.eoscloud.io/eoscloud-mcp/internal/client"
-	"go.eoscloud.io/eoscloud-mcp/internal/tools"
-	"go.eoscloud.io/eoscloud-mcp/internal/tools/sdk"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk"
 )
 
 const serverName = "eoscloud-mcp"
