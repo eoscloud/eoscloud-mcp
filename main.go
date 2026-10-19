@@ -1,0 +1,81 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/mark3labs/mcp-go/server"
+	"go.eoscloud.io/eoscloud-mcp/internal/client"
+	"go.eoscloud.io/eoscloud-mcp/internal/tools"
+	"go.eoscloud.io/eoscloud-mcp/internal/tools/sdk"
+)
+
+const serverName = "eoscloud-mcp"
+
+// Version and Revision are set at build time via
+// -ldflags "-X main.Version=... -X main.Revision=...".
+var (
+	Version  = "dev"
+	Revision = "unknown"
+)
+
+func main() {
+	// The MCP stdio transport uses os.Stdout for protocol messages.
+	// To prevent any stray output (e.g. from token refresh) from corrupting
+	// the protocol, we save the real stdout now and redirect os.Stdout to
+	// stderr for the lifetime of the process. The real stdout is passed
+	// explicitly to StdioServer.Listen.
+	realStdout := os.Stdout
+	os.Stdout = os.Stderr
+
+	log.SetOutput(os.Stderr)
+
+	// Load config from the XDG config directories and environment variables.
+	client.SetupConfig()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	// Handle SIGTERM and SIGINT for graceful shutdown.
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, syscall.SIGTERM, syscall.SIGINT)
+	go func() {
+		<-sigChan
+		cancel()
+	}()
+
+	// Check authentication state. When EOS_MCP_LOGIN_AT_STARTUP is set this
+	// blocks until the device flow completes; otherwise it just prints a hint
+	// to stderr if no cached token is found.
+	if err := client.CheckAuthOnStartup(ctx); err != nil {
+		fmt.Fprintf(os.Stderr, "eoscloud-mcp: startup auth failed: %v\n", err)
+		os.Exit(1)
+	}
+
+	// Initialise the eos cloud client. This verifies that the realm and
+	// organization are configured but does NOT trigger any browser flow.
+	eosClient, err := client.NewEosClient(ctx, Version)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "eoscloud-mcp: %v\n", err)
+		os.Exit(1)
+	}
+
+	// Build the MCP server and register all tools.
+	s := server.NewMCPServer(
+		serverName,
+		Version,
+		server.WithToolCapabilities(true),
+	)
+	tools.RegisterAll(s, sdk.Wrap(eosClient))
+
+	// Start the MCP stdio server using the saved real stdout.
+	stdioServer := server.NewStdioServer(s)
+	if err := stdioServer.Listen(ctx, os.Stdin, realStdout); err != nil {
+		fmt.Fprintf(os.Stderr, "eoscloud-mcp: server error: %v\n", err)
+		os.Exit(1)
+	}
+}

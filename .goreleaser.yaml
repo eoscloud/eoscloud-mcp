@@ -1,0 +1,132 @@
+# Release configuration (.github/workflows/goreleaser.yaml; the internal build
+# reuses it). releasaurus creates the tag and the GitHub Release; goreleaser
+# appends the assets.
+version: 2
+project_name: eoscloud-mcp
+
+before:
+  hooks:
+    - go mod tidy
+
+git:
+  tag_sort: -version:creatordate
+  prerelease_suffix: "-"
+  ignore_tags:
+    - "*-dev-*"
+
+
+builds:
+  - id: eoscloud-mcp
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - windows
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.Version={{.Version}} -X main.Revision={{.ShortCommit}}
+
+archives:
+  - name_template: >-
+      {{- .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+      {{- if .Arm }}v{{ .Arm }}{{ end -}}
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    builds_info:
+      group: root
+      owner: root
+      mtime: "{{ .CommitDate }}"
+    files:
+      - src: README.md
+        info:
+          owner: root
+          group: root
+          mtime: "{{ .CommitDate }}"
+
+checksum:
+  name_template: "{{ .ProjectName }}_{{ .Version }}_SHA256SUMS"
+  algorithm: sha256
+
+signs:
+  - artifacts: checksum
+    args:
+      - "--batch"
+      - "--local-user"
+      - "{{ .Env.GPG_FINGERPRINT }}"
+      - "--passphrase"
+      - "{{ .Env.GPG_PASSPHRASE }}"
+      - "--pinentry-mode"
+      - "loopback"
+      - "--output"
+      - "${signature}"
+      - "--detach-sign"
+      - "${artifact}"
+
+nfpms:
+  - id: eoscloud-mcp
+    # Debian naming (<name>_<version>_<arch>.deb), as the APT index and apt.<domain> expect.
+    file_name_template: "{{ .ConventionalFileName }}"
+    package_name: eoscloud-mcp
+    vendor: eos GmbH.
+    homepage: https://github.com/eoscloud/eoscloud-mcp
+    maintainer: eos GmbH <packages@eoscloud.io>
+    description: |-
+      eos cloud MCP server.
+      Model Context Protocol server for managing eos cloud resources from AI assistants.
+    formats:
+      - apk
+      - deb
+      - rpm
+    bindir: /usr/bin
+    section: default
+    priority: extra
+    deb:
+      lintian_overrides:
+        - statically-linked-binary
+        - changelog-file-missing-in-native-package
+
+homebrew_casks:
+  - name: eoscloud-mcp
+    binaries:
+      - eoscloud-mcp
+
+    url:
+      template: "https://github.com/eoscloud/eoscloud-mcp/releases/download/{{ .Tag }}/{{ .ArtifactName }}"
+
+    commit_msg_template: "Brew cask update for {{ .ProjectName }} version {{ .Tag }}"
+    directory: Casks
+    homepage: "https://github.com/eoscloud/eoscloud-mcp"
+    description: "eos cloud MCP server"
+
+    repository:
+      owner: eoscloud
+      name: homebrew-tap
+      branch: main
+      # App token for eoscloud/homebrew-tap, minted in the workflow.
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+
+    commit_author:
+      name: eoscloud-release[bot]
+      email: 342964301+eoscloud-release[bot]@users.noreply.github.com
+
+    hooks:
+      post:
+        install: |
+          system_command "/usr/bin/xattr", args: ["-d", "com.apple.quarantine", "/opt/homebrew/bin/eoscloud-mcp"]
+
+release:
+  github:
+    owner: eoscloud
+    name: eoscloud-mcp
+  replace_existing_artifacts: true
+  target_commitish: "{{ .Commit }}"
+  mode: append
+  prerelease: auto

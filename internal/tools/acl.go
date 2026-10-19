@@ -1,0 +1,107 @@
+package tools
+
+import (
+	"context"
+	"net/url"
+
+	"github.com/mark3labs/mcp-go/mcp"
+	"github.com/mark3labs/mcp-go/server"
+	"go.eoscloud.io/eoscloud-mcp/internal/tools/sdk"
+	"go.eoscloud.io/go-eoscloud/eoscloud/compute/model"
+)
+
+func registerACLTools(s *server.MCPServer, client sdk.Client) {
+	// List ACLs
+	s.AddTool(
+		mcp.NewTool("eos_compute_acl_list",
+			append([]mcp.ToolOption{
+				mcp.WithDescription("List all access control lists (ACLs) in the current organization and realm."),
+			}, withListOptions()...)...,
+		),
+		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			page, err := client.ACL().List(ctx, parseListValues(req))
+			if err != nil {
+				return errResult(err)
+			}
+			projected, err := projectFields(req, page)
+			if err != nil {
+				return errResult(err)
+			}
+			return jsonResult(projected)
+		},
+	)
+
+	// Get ACL
+	s.AddTool(
+		mcp.NewTool("eos_compute_acl_get",
+			mcp.WithDescription("Get details of a specific ACL."),
+			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL.")),
+		),
+		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			id := mcp.ParseString(req, "id", "")
+			acl, err := client.ACL().Get(ctx, id, url.Values{})
+			if err != nil {
+				return errResult(err)
+			}
+			return jsonResult(acl)
+		},
+	)
+
+	// Create ACL
+	s.AddTool(
+		mcp.NewTool("eos_compute_acl_create",
+			mcp.WithDescription("Create a new ACL."),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the ACL.")),
+			mcp.WithString("block_id", mcp.Required(), mcp.Description("Block (availability zone) ID.")),
+			mcp.WithString("description", mcp.Description("Optional description.")),
+		),
+		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			aclReq := model.ACLRequest{
+				Name:        mcp.ParseString(req, "name", ""),
+				Block:       mcp.ParseString(req, "block_id", ""),
+				Description: mcp.ParseString(req, "description", ""),
+			}
+			acl, err := client.ACL().Create(ctx, &aclReq)
+			if err != nil {
+				return errResult(err)
+			}
+			return jsonResult(acl)
+		},
+	)
+
+	// Patch ACL (partial update)
+	s.AddTool(
+		mcp.NewTool("eos_compute_acl_patch",
+			mcp.WithDescription("Update an ACL's description."),
+			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL.")),
+			mcp.WithString("description", mcp.Required(), mcp.Description("New description.")),
+		),
+		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			id := mcp.ParseString(req, "id", "")
+			// ACL only supports updating the description via patch
+			updateReq := model.ACLRequest{
+				Description: mcp.ParseString(req, "description", ""),
+			}
+			acl, err := client.ACL().UpdatePartial(ctx, id, &updateReq)
+			if err != nil {
+				return errResult(err)
+			}
+			return jsonResult(acl)
+		},
+	)
+
+	// Delete ACL
+	s.AddTool(
+		mcp.NewTool("eos_compute_acl_delete",
+			mcp.WithDescription("Delete an ACL."),
+			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL to delete.")),
+		),
+		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+			id := mcp.ParseString(req, "id", "")
+			if err := client.ACL().Delete(ctx, id); err != nil {
+				return errResult(err)
+			}
+			return mcp.NewToolResultText("ACL deleted successfully."), nil
+		},
+	)
+}
