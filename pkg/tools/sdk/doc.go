@@ -12,8 +12,7 @@
 //
 // # Escape hatch
 //
-// The current adapter does not expose a Raw() accessor to the underlying
-// *eoscloud.Client. The two callers that need direct client access (auth.go
-// and vm_push.go) continue to use *eoscloud.Client directly for now. A Raw()
-// method may be added in Phase 2 if those call sites are migrated.
+// The adapter does not expose a Raw() accessor to the underlying
+// *eoscloud.Client. All tool handlers, including vm_push, work against
+// [Client].
 package sdk

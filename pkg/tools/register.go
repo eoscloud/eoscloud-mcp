@@ -13,7 +13,6 @@ import (
 
 // RegisterAll registers all eos cloud MCP tools on the provided server.
 func RegisterAll(s *server.MCPServer, client sdk.Client) {
-	registerAuthTools(s, client)
 	registerBlockTools(s, client)
 	registerDistrictTools(s, client)
 	registerProductTools(s, client)

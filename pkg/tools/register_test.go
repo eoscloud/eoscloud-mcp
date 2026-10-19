@@ -10,14 +10,9 @@ import (
 // expectedTools is the authoritative set of tool names that must be present
 // after RegisterAll is called. Each entry is a representative from one of the
 // register* functions. The test also checks that the total count does not fall
-// below the number of tools present at the time this was written (86), acting
+// below the number of tools present at the time this was written (82), acting
 // as a canary for accidentally dropped registrations.
 var expectedTools = []string{
-	// auth
-	"eos_login_start",
-	"eos_login_complete",
-	"eos_logout",
-	"eos_whoami",
 	// block
 	"eos_compute_block_list",
 	// product
@@ -60,7 +55,7 @@ var expectedTools = []string{
 // minToolCount is the total number of tools registered as of this writing.
 // The test asserts >= this value so that adding new tools never fails, but
 // silently removing tools does.
-const minToolCount = 86
+const minToolCount = 82
 
 func TestRegisterAll(t *testing.T) {
 	t.Run("Smoke", func(t *testing.T) {
@@ -81,4 +76,13 @@ func TestRegisterAll(t *testing.T) {
 		assert.GreaterOrEqual(t, len(toolMap), minToolCount,
 			"total registered tools = %d, want >= %d (possible dropped registration)", len(toolMap), minToolCount)
 	})
+}
+
+func TestRegisterAllExcludesAuthTools(t *testing.T) {
+	s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
+	RegisterAll(s, nil)
+
+	for _, name := range []string{"eos_login_start", "eos_login_complete", "eos_logout", "eos_whoami"} {
+		assert.NotContains(t, s.ListTools(), name, "auth tool %q must not be part of the exported package", name)
+	}
 }

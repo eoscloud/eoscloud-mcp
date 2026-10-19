@@ -1,4 +1,8 @@
-package tools
+// Package authtools registers the eoscloud-mcp authentication tools
+// (device-flow login, logout, whoami). They manage the token store of the
+// local host, so only the eoscloud-mcp binary registers them; they are not
+// part of the exported tools package.
+package authtools
 
 import (
 	"context"
@@ -15,7 +19,6 @@ import (
 	"github.com/spf13/viper"
 	mcpauth "go.eoscloud.io/eoscloud-mcp/internal/auth"
 	"go.eoscloud.io/eoscloud-mcp/internal/client"
-	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk"
 	"golang.org/x/oauth2"
 )
 
@@ -81,7 +84,7 @@ func popSession(id string) (*deviceSession, bool) {
 // registerAuthTools registers the auth-related MCP tools on the server.
 // The eoscloud client parameter is accepted for consistency but not used by
 // these tools — they operate directly on the auth layer.
-func registerAuthTools(s *server.MCPServer, _ sdk.Client) {
+func Register(s *server.MCPServer) {
 	s.AddTool(
 		mcp.NewTool("eos_login_start",
 			mcp.WithDescription("Start the eos cloud device-flow login. Returns a verification URL and user code. "+

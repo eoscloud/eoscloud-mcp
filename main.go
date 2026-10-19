@@ -9,6 +9,7 @@ import (
 	"syscall"
 
 	"github.com/mark3labs/mcp-go/server"
+	"go.eoscloud.io/eoscloud-mcp/internal/authtools"
 	"go.eoscloud.io/eoscloud-mcp/internal/client"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk"
@@ -70,7 +71,7 @@ func main() {
 		Version,
 		server.WithToolCapabilities(true),
 	)
-	tools.RegisterAll(s, sdk.Wrap(eosClient))
+	registerTools(s, sdk.Wrap(eosClient))
 
 	// Start the MCP stdio server using the saved real stdout.
 	stdioServer := server.NewStdioServer(s)
@@ -78,4 +79,11 @@ func main() {
 		fmt.Fprintf(os.Stderr, "eoscloud-mcp: server error: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+// registerTools registers every tool the eoscloud-mcp binary exposes: the
+// exported eos cloud tools plus the local authentication tools.
+func registerTools(s *server.MCPServer, client sdk.Client) {
+	tools.RegisterAll(s, client)
+	authtools.Register(s)
 }

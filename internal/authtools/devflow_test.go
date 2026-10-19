@@ -1,4 +1,4 @@
-package tools
+package authtools
 
 import (
 	"context"
