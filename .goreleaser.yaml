@@ -128,5 +128,14 @@ release:
     name: eoscloud-mcp
   replace_existing_artifacts: true
   target_commitish: "{{ .Commit }}"
-  mode: append
+  # release.yaml creates the release as a draft with the releasaurus notes
+  # before the tag; goreleaser fills it, goreleaser.yaml publishes it at the
+  # end. Published releases are immutable.
+  draft: true
+  use_existing_draft: true
+  mode: keep-existing
   prerelease: auto
+
+# The release notes come from releasaurus.
+changelog:
+  disable: true
