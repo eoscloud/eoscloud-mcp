@@ -91,7 +91,7 @@ func TestRegisterAllExcludesAuthTools(t *testing.T) {
 }
 
 func TestRegisterAllFeatureOptions(t *testing.T) {
-	gated := []string{"eos_compute_load_balancer_list", "eos_compute_network_peering_list"}
+	gated := []string{"eos_compute_load_balancer_list", "eos_compute_peering_group_list"}
 
 	t.Run("GatedToolsAbsentWithoutOptions", func(t *testing.T) {
 		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
@@ -103,7 +103,7 @@ func TestRegisterAllFeatureOptions(t *testing.T) {
 
 	t.Run("OptionsEnableGatedTools", func(t *testing.T) {
 		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
-		RegisterAll(s, nil, WithLoadBalancers(), WithNetworkPeerings())
+		RegisterAll(s, nil, WithLoadBalancers(), WithPeeringGroups())
 		for _, name := range gated {
 			assert.Contains(t, s.ListTools(), name)
 		}
@@ -111,8 +111,8 @@ func TestRegisterAllFeatureOptions(t *testing.T) {
 
 	t.Run("GlobalOpenFeatureProviderIsIgnored", func(t *testing.T) {
 		provider := memprovider.NewInMemoryProvider(map[string]memprovider.InMemoryFlag{
-			"load-balancers":   {Key: "load-balancers", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
-			"network-peerings": {Key: "network-peerings", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
+			"load-balancers": {Key: "load-balancers", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
+			"peering-groups": {Key: "peering-groups", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
 		})
 		require.NoError(t, openfeature.SetProviderAndWait(provider))
 		t.Cleanup(func() { _ = openfeature.SetProviderAndWait(openfeature.NoopProvider{}) })

@@ -19,26 +19,26 @@ func Wrap(c *eoscloud.Client) Client {
 	return &clientAdapter{c: c}
 }
 
-func (a *clientAdapter) VM() VMClient                         { return a.c.Compute.VM }
-func (a *clientAdapter) VMGroups() VMGroupClient              { return a.c.Compute.VMGroup }
-func (a *clientAdapter) LoadBalancer() LoadBalancerClient     { return a.c.Compute.LoadBalancer }
-func (a *clientAdapter) VMSnapshot() VMSnapshotClient         { return a.c.Compute.VMSnapshot }
-func (a *clientAdapter) VMTemplate() VMTemplateClient         { return a.c.Compute.VMTemplate }
-func (a *clientAdapter) VMImage() VMImageClient               { return a.c.Compute.VMImage }
-func (a *clientAdapter) Network() NetworkClient               { return a.c.Compute.Network }
-func (a *clientAdapter) NetworkPeering() NetworkPeeringClient { return a.c.Compute.NetworkPeering }
-func (a *clientAdapter) Volume() VolumeClient                 { return a.c.Compute.Volume }
-func (a *clientAdapter) ACL() ACLClient                       { return a.c.Compute.ACL }
-func (a *clientAdapter) ACLRule() ACLRuleClient               { return a.c.Compute.ACLRule }
-func (a *clientAdapter) PublicIP() PublicIPClient             { return a.c.Compute.PublicIP }
-func (a *clientAdapter) PortForward() PortForwardClient       { return a.c.Compute.Forward }
-func (a *clientAdapter) Block() BlockClient                   { return a.c.Compute.Block }
-func (a *clientAdapter) District() DistrictClient             { return a.c.Compute.District }
-func (a *clientAdapter) Product() ProductClient               { return a.c.Compute.Product }
-func (a *clientAdapter) OSUser() OSUserClient                 { return a.c.ObjectStorage.User }
-func (a *clientAdapter) OSBucket() OSBucketClient             { return a.c.ObjectStorage.Bucket }
-func (a *clientAdapter) OSDistrict() OSDistrictClient         { return a.c.ObjectStorage.District }
-func (a *clientAdapter) OSProduct() OSProductClient           { return a.c.ObjectStorage.Product }
+func (a *clientAdapter) VM() VMClient                     { return a.c.Compute.VM }
+func (a *clientAdapter) VMGroups() VMGroupClient          { return a.c.Compute.VMGroup }
+func (a *clientAdapter) LoadBalancer() LoadBalancerClient { return a.c.Compute.LoadBalancer }
+func (a *clientAdapter) VMSnapshot() VMSnapshotClient     { return a.c.Compute.VMSnapshot }
+func (a *clientAdapter) VMTemplate() VMTemplateClient     { return a.c.Compute.VMTemplate }
+func (a *clientAdapter) VMImage() VMImageClient           { return a.c.Compute.VMImage }
+func (a *clientAdapter) Network() NetworkClient           { return a.c.Compute.Network }
+func (a *clientAdapter) PeeringGroup() PeeringGroupClient { return a.c.Compute.PeeringGroup }
+func (a *clientAdapter) Volume() VolumeClient             { return a.c.Compute.Volume }
+func (a *clientAdapter) ACL() ACLClient                   { return a.c.Compute.ACL }
+func (a *clientAdapter) ACLRule() ACLRuleClient           { return a.c.Compute.ACLRule }
+func (a *clientAdapter) PublicIP() PublicIPClient         { return a.c.Compute.PublicIP }
+func (a *clientAdapter) PortForward() PortForwardClient   { return a.c.Compute.Forward }
+func (a *clientAdapter) Block() BlockClient               { return a.c.Compute.Block }
+func (a *clientAdapter) District() DistrictClient         { return a.c.Compute.District }
+func (a *clientAdapter) Product() ProductClient           { return a.c.Compute.Product }
+func (a *clientAdapter) OSUser() OSUserClient             { return a.c.ObjectStorage.User }
+func (a *clientAdapter) OSBucket() OSBucketClient         { return a.c.ObjectStorage.Bucket }
+func (a *clientAdapter) OSDistrict() OSDistrictClient     { return a.c.ObjectStorage.District }
+func (a *clientAdapter) OSProduct() OSProductClient       { return a.c.ObjectStorage.Product }
 
 func (a *clientAdapter) ObjectStorageRealmStats(ctx context.Context) (*commonmodel.Statistics, error) {
 	return a.c.ObjectStorage.Stats(ctx)

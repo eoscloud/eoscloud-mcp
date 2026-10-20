@@ -18,7 +18,7 @@ type Client interface {
 	VMTemplate() VMTemplateClient
 	VMImage() VMImageClient
 	Network() NetworkClient
-	NetworkPeering() NetworkPeeringClient
+	PeeringGroup() PeeringGroupClient
 	Volume() VolumeClient
 	ACL() ACLClient
 	ACLRule() ACLRuleClient

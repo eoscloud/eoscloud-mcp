@@ -89,8 +89,8 @@ func registerTools(s *server.MCPServer, client sdk.Client) {
 	if eosclient.FeatureEnabled(eosclient.FlagLoadBalancers) {
 		opts = append(opts, tools.WithLoadBalancers())
 	}
-	if eosclient.FeatureEnabled(eosclient.FlagNetworkPeerings) {
-		opts = append(opts, tools.WithNetworkPeerings())
+	if eosclient.FeatureEnabled(eosclient.FlagPeeringGroups) {
+		opts = append(opts, tools.WithPeeringGroups())
 	}
 	tools.RegisterAll(s, client, opts...)
 	authtools.Register(s)

@@ -18,7 +18,7 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 | **Products** (instance types)   | list |
 | **VM Images**                   | list |
 | **Networks**                    | list, get, create, update, patch, delete |
-| **Peering Groups**              | list, get, create, update, patch, delete |
+| **Peering Groups**              | list, get, create, update, patch, delete, add network, remove network |
 | **ACLs**                        | list, get, create, patch, delete |
 | **ACL Rules**                   | list, get, create, patch, delete |
 | **Public IPs**                  | list, get, create, delete, attach to VM, detach from VM |
@@ -185,7 +185,7 @@ tools.RegisterAll(s, sdk.Wrap(eosClient), tools.WithLoadBalancers())
   needs (for example a user's access token).
 - `RegisterAll` reads no configuration files, environment variables or global
   feature flags. Optional groups are enabled with `tools.WithLoadBalancers()`
-  and `tools.WithNetworkPeerings()`.
+  and `tools.WithPeeringGroups()`.
 - The authentication tools (`eos_login_*`, `eos_logout`, `eos_whoami`) are not
   part of the package; only the `eoscloud-mcp` binary registers them.
 - To expose a subset of tools, use `server.WithToolFilter` or
