@@ -27,5 +27,5 @@ func TestRegisterToolsHonoursFeatureFlags(t *testing.T) {
 	registerTools(s, nil)
 
 	assert.Contains(t, s.ListTools(), "eos_compute_load_balancer_list")
-	assert.NotContains(t, s.ListTools(), "eos_compute_network_peering_list")
+	assert.NotContains(t, s.ListTools(), "eos_compute_peering_group_list")
 }

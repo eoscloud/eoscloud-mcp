@@ -12,8 +12,8 @@ const (
 
 // Feature-flag environment variable names; see features.go.
 const (
-	EnvNameFeatureLoadBalancers   = "EOS_MCP_FEATURE_LOAD_BALANCERS"
-	EnvNameFeatureNetworkPeerings = "EOS_MCP_FEATURE_NETWORK_PEERINGS"
+	EnvNameFeatureLoadBalancers = "EOS_MCP_FEATURE_LOAD_BALANCERS"
+	EnvNameFeaturePeeringGroups = "EOS_MCP_FEATURE_PEERING_GROUPS"
 )
 
 // Viper keys, which double as the keys in config.yaml.
@@ -24,6 +24,6 @@ const (
 	ViperKeyClientID       = "clientid"
 	ViperKeyClientSecret   = "clientsecret"
 
-	ViperKeyFeatureLoadBalancers   = "feature.loadbalancers"
-	ViperKeyFeatureNetworkPeerings = "feature.networkpeerings"
+	ViperKeyFeatureLoadBalancers = "feature.loadbalancers"
+	ViperKeyFeaturePeeringGroups = "feature.peeringgroups"
 )

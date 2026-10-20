@@ -49,34 +49,34 @@ func TestLoadBalancersFeatureFlag(t *testing.T) {
 	})
 }
 
-func TestNetworkPeeringsFeatureFlag(t *testing.T) {
+func TestPeeringGroupsFeatureFlag(t *testing.T) {
 	t.Run("disabled by default", func(t *testing.T) {
 		resetViper(t)
 		SetupFeatureFlags()
 
-		if FeatureEnabled(FlagNetworkPeerings) {
-			t.Error("expected network-peerings flag to be disabled with no viper value set")
+		if FeatureEnabled(FlagPeeringGroups) {
+			t.Error("expected peering-groups flag to be disabled with no viper value set")
 		}
 	})
 
 	t.Run("enabled via viper", func(t *testing.T) {
 		resetViper(t)
 		SetupFeatureFlags()
-		viper.Set(ViperKeyFeatureNetworkPeerings, true)
+		viper.Set(ViperKeyFeaturePeeringGroups, true)
 
-		if !FeatureEnabled(FlagNetworkPeerings) {
-			t.Error("expected network-peerings flag to be enabled once its viper key is set")
+		if !FeatureEnabled(FlagPeeringGroups) {
+			t.Error("expected peering-groups flag to be enabled once its viper key is set")
 		}
 	})
 
 	t.Run("enabled via bound env var", func(t *testing.T) {
 		resetViper(t)
-		MustBindEnv(ViperKeyFeatureNetworkPeerings, EnvNameFeatureNetworkPeerings)
-		t.Setenv(EnvNameFeatureNetworkPeerings, "1")
+		MustBindEnv(ViperKeyFeaturePeeringGroups, EnvNameFeaturePeeringGroups)
+		t.Setenv(EnvNameFeaturePeeringGroups, "1")
 		SetupFeatureFlags()
 
-		if !FeatureEnabled(FlagNetworkPeerings) {
-			t.Error("expected network-peerings flag to be enabled when its env var is truthy")
+		if !FeatureEnabled(FlagPeeringGroups) {
+			t.Error("expected peering-groups flag to be enabled when its env var is truthy")
 		}
 	})
 }

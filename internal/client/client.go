@@ -57,7 +57,7 @@ func bindEnvVars() {
 	MustBindEnv(ViperKeyTokenStoreDir, EnvNameTokenStoreDir)
 	MustBindEnv(ViperKeyBaseDomain, EnvNameBaseDomain)
 	MustBindEnv(ViperKeyFeatureLoadBalancers, EnvNameFeatureLoadBalancers)
-	MustBindEnv(ViperKeyFeatureNetworkPeerings, EnvNameFeatureNetworkPeerings)
+	MustBindEnv(ViperKeyFeaturePeeringGroups, EnvNameFeaturePeeringGroups)
 }
 
 // resolveConfigFile points viper at the configuration search path. Viper reads

@@ -10,12 +10,12 @@ import (
 
 const FlagLoadBalancers = "load-balancers"
 
-const FlagNetworkPeerings = "network-peerings"
+const FlagPeeringGroups = "peering-groups"
 
 // flagViperKeys maps each flag key to the Viper key backing it.
 var flagViperKeys = map[string]string{
-	FlagLoadBalancers:   ViperKeyFeatureLoadBalancers,
-	FlagNetworkPeerings: ViperKeyFeatureNetworkPeerings,
+	FlagLoadBalancers: ViperKeyFeatureLoadBalancers,
+	FlagPeeringGroups: ViperKeyFeaturePeeringGroups,
 }
 
 // viperProvider is a minimal OpenFeature provider resolving boolean flags

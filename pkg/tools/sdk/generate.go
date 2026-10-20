@@ -21,7 +21,6 @@ package sdk
 //go:generate go tool mockgen -source=load_balancer.go -destination=mocks/load_balancer_mock.go -package=mocks
 //go:generate go tool mockgen -source=member.go       -destination=mocks/member_mock.go       -package=mocks
 //go:generate go tool mockgen -source=network.go      -destination=mocks/network_mock.go      -package=mocks
-//go:generate go tool mockgen -source=network_peering.go -destination=mocks/network_peering_mock.go -package=mocks
 //go:generate go tool mockgen -source=organization.go -destination=mocks/organization_mock.go -package=mocks
 //go:generate go tool mockgen -source=realm.go        -destination=mocks/realm_mock.go        -package=mocks
 //go:generate go tool mockgen -source=role.go         -destination=mocks/role_mock.go         -package=mocks
@@ -30,6 +29,7 @@ package sdk
 //go:generate go tool mockgen -source=os_district.go  -destination=mocks/os_district_mock.go  -package=mocks
 //go:generate go tool mockgen -source=os_product.go   -destination=mocks/os_product_mock.go   -package=mocks
 //go:generate go tool mockgen -source=os_user.go      -destination=mocks/os_user_mock.go      -package=mocks
+//go:generate go tool mockgen -source=peering_group.go -destination=mocks/peering_group_mock.go -package=mocks
 //go:generate go tool mockgen -source=port_forward.go -destination=mocks/port_forward_mock.go -package=mocks
 //go:generate go tool mockgen -source=product.go      -destination=mocks/product_mock.go      -package=mocks
 //go:generate go tool mockgen -source=public_ip.go    -destination=mocks/public_ip_mock.go    -package=mocks
