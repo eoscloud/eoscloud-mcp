@@ -9,9 +9,10 @@ import (
 	"syscall"
 
 	"github.com/mark3labs/mcp-go/server"
-	"go.eoscloud.io/eoscloud-mcp/internal/client"
-	"go.eoscloud.io/eoscloud-mcp/internal/tools"
-	"go.eoscloud.io/eoscloud-mcp/internal/tools/sdk"
+	"go.eoscloud.io/eoscloud-mcp/internal/authtools"
+	eosclient "go.eoscloud.io/eoscloud-mcp/internal/client"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk"
 )
 
 const serverName = "eoscloud-mcp"
@@ -35,7 +36,7 @@ func main() {
 	log.SetOutput(os.Stderr)
 
 	// Load config from the XDG config directories and environment variables.
-	client.SetupConfig()
+	eosclient.SetupConfig()
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -51,14 +52,14 @@ func main() {
 	// Check authentication state. When EOS_MCP_LOGIN_AT_STARTUP is set this
 	// blocks until the device flow completes; otherwise it just prints a hint
 	// to stderr if no cached token is found.
-	if err := client.CheckAuthOnStartup(ctx); err != nil {
+	if err := eosclient.CheckAuthOnStartup(ctx); err != nil {
 		fmt.Fprintf(os.Stderr, "eoscloud-mcp: startup auth failed: %v\n", err)
 		os.Exit(1)
 	}
 
 	// Initialise the eos cloud client. This verifies that the realm and
 	// organization are configured but does NOT trigger any browser flow.
-	eosClient, err := client.NewEosClient(ctx, Version)
+	eosClient, err := eosclient.NewEosClient(ctx, Version)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "eoscloud-mcp: %v\n", err)
 		os.Exit(1)
@@ -70,7 +71,7 @@ func main() {
 		Version,
 		server.WithToolCapabilities(true),
 	)
-	tools.RegisterAll(s, sdk.Wrap(eosClient))
+	registerTools(s, sdk.Wrap(eosClient))
 
 	// Start the MCP stdio server using the saved real stdout.
 	stdioServer := server.NewStdioServer(s)
@@ -78,4 +79,19 @@ func main() {
 		fmt.Fprintf(os.Stderr, "eoscloud-mcp: server error: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+// registerTools registers every tool the eoscloud-mcp binary exposes: the
+// exported eos cloud tools, with optional groups enabled by the binary's
+// feature flags, plus the local authentication tools.
+func registerTools(s *server.MCPServer, client sdk.Client) {
+	var opts []tools.Option
+	if eosclient.FeatureEnabled(eosclient.FlagLoadBalancers) {
+		opts = append(opts, tools.WithLoadBalancers())
+	}
+	if eosclient.FeatureEnabled(eosclient.FlagNetworkPeerings) {
+		opts = append(opts, tools.WithNetworkPeerings())
+	}
+	tools.RegisterAll(s, client, opts...)
+	authtools.Register(s)
 }

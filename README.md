@@ -169,6 +169,28 @@ To use a different eos cloud installation (e.g. a staging environment), set the 
 - `EOS_BASE_DOMAIN=staging.example.com` env var before starting the server.
 - `basedomain: staging.example.com` in `$XDG_CONFIG_HOME/eoscloud-mcp/config.yaml`.
 
+## Using the tools as a Go library
+
+The tools are exported in `go.eoscloud.io/eoscloud-mcp/pkg/tools`, so a Go
+service can register them on its own [mcp-go](https://github.com/mark3labs/mcp-go)
+server:
+
+```go
+s := server.NewMCPServer("my-service", "1.0.0", server.WithToolCapabilities(true))
+tools.RegisterAll(s, sdk.Wrap(eosClient), tools.WithLoadBalancers())
+```
+
+- Every tool calls the eos cloud API through `eosClient`, a
+  `go.eoscloud.io/go-eoscloud` client the caller builds with the identity it
+  needs (for example a user's access token).
+- `RegisterAll` reads no configuration files, environment variables or global
+  feature flags. Optional groups are enabled with `tools.WithLoadBalancers()`
+  and `tools.WithNetworkPeerings()`.
+- The authentication tools (`eos_login_*`, `eos_logout`, `eos_whoami`) are not
+  part of the package; only the `eoscloud-mcp` binary registers them.
+- To expose a subset of tools, use `server.WithToolFilter` or
+  `(*server.MCPServer).DeleteTools`.
+
 ## Usage with Claude
 
 ### Claude Desktop
