@@ -82,16 +82,8 @@ func main() {
 }
 
 // registerTools registers every tool the eoscloud-mcp binary exposes: the
-// exported eos cloud tools, with optional groups enabled by the binary's
-// feature flags, plus the local authentication tools.
+// exported eos cloud tools plus the local authentication tools.
 func registerTools(s *server.MCPServer, client sdk.Client) {
-	var opts []tools.Option
-	if eosclient.FeatureEnabled(eosclient.FlagLoadBalancers) {
-		opts = append(opts, tools.WithLoadBalancers())
-	}
-	if eosclient.FeatureEnabled(eosclient.FlagPeeringGroups) {
-		opts = append(opts, tools.WithPeeringGroups())
-	}
-	tools.RegisterAll(s, client, opts...)
+	tools.RegisterAll(s, client)
 	authtools.Register(s)
 }

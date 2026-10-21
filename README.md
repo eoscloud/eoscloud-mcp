@@ -177,15 +177,15 @@ server:
 
 ```go
 s := server.NewMCPServer("my-service", "1.0.0", server.WithToolCapabilities(true))
-tools.RegisterAll(s, sdk.Wrap(eosClient), tools.WithLoadBalancers())
+tools.RegisterAll(s, sdk.Wrap(eosClient))
 ```
 
 - Every tool calls the eos cloud API through `eosClient`, a
   `go.eoscloud.io/go-eoscloud` client the caller builds with the identity it
   needs (for example a user's access token).
-- `RegisterAll` reads no configuration files, environment variables or global
-  feature flags. Optional groups are enabled with `tools.WithLoadBalancers()`
-  and `tools.WithPeeringGroups()`.
+- `RegisterAll` reads no configuration files or environment variables.
+  `tools.WithLoadBalancers()` and `tools.WithPeeringGroups()` are deprecated
+  no-ops: load balancer and peering group tools are always registered.
 - The authentication tools (`eos_login_*`, `eos_logout`, `eos_whoami`) are not
   part of the package; only the `eoscloud-mcp` binary registers them.
 - To expose a subset of tools, use `server.WithToolFilter` or

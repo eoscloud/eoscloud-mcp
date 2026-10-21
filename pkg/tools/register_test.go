@@ -4,10 +4,7 @@ import (
 	"testing"
 
 	"github.com/mark3labs/mcp-go/server"
-	"github.com/open-feature/go-sdk/openfeature"
-	"github.com/open-feature/go-sdk/openfeature/memprovider"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 )
 
 // expectedTools is the authoritative set of tool names that must be present
@@ -53,6 +50,10 @@ var expectedTools = []string{
 	"eos_object_storage_bucket_list",
 	// object storage district
 	"eos_object_storage_district_list",
+	// load balancer
+	"eos_compute_load_balancer_list",
+	// peering group
+	"eos_compute_peering_group_list",
 }
 
 // minToolCount is the total number of tools registered as of this writing.
@@ -90,37 +91,20 @@ func TestRegisterAllExcludesAuthTools(t *testing.T) {
 	}
 }
 
-func TestRegisterAllFeatureOptions(t *testing.T) {
-	gated := []string{"eos_compute_load_balancer_list", "eos_compute_peering_group_list"}
+func TestRegisterAllDeprecatedOptionsAreNoOps(t *testing.T) {
+	plain := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
+	RegisterAll(plain, nil)
 
-	t.Run("GatedToolsAbsentWithoutOptions", func(t *testing.T) {
-		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
-		RegisterAll(s, nil)
-		for _, name := range gated {
-			assert.NotContains(t, s.ListTools(), name)
-		}
-	})
+	withOpts := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
+	RegisterAll(withOpts, nil, WithLoadBalancers(), WithPeeringGroups())
 
-	t.Run("OptionsEnableGatedTools", func(t *testing.T) {
-		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
-		RegisterAll(s, nil, WithLoadBalancers(), WithPeeringGroups())
-		for _, name := range gated {
-			assert.Contains(t, s.ListTools(), name)
-		}
-	})
+	assert.ElementsMatch(t, toolNames(plain), toolNames(withOpts))
+}
 
-	t.Run("GlobalOpenFeatureProviderIsIgnored", func(t *testing.T) {
-		provider := memprovider.NewInMemoryProvider(map[string]memprovider.InMemoryFlag{
-			"load-balancers": {Key: "load-balancers", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
-			"peering-groups": {Key: "peering-groups", State: memprovider.Enabled, DefaultVariant: "on", Variants: map[string]any{"on": true}},
-		})
-		require.NoError(t, openfeature.SetProviderAndWait(provider))
-		t.Cleanup(func() { _ = openfeature.SetProviderAndWait(openfeature.NoopProvider{}) })
-
-		s := server.NewMCPServer("test", "0.0.0", server.WithToolCapabilities(true))
-		RegisterAll(s, nil)
-		for _, name := range gated {
-			assert.NotContains(t, s.ListTools(), name, "RegisterAll must not consult the global OpenFeature provider")
-		}
-	})
+func toolNames(s *server.MCPServer) []string {
+	names := make([]string, 0, len(s.ListTools()))
+	for name := range s.ListTools() {
+		names = append(names, name)
+	}
+	return names
 }

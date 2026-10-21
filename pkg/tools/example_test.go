@@ -15,5 +15,5 @@ import (
 func ExampleRegisterAll() {
 	var client *eoscloud.Client // built by the caller
 	s := server.NewMCPServer("my-service", "1.0.0", server.WithToolCapabilities(true))
-	tools.RegisterAll(s, sdk.Wrap(client), tools.WithLoadBalancers())
+	tools.RegisterAll(s, sdk.Wrap(client))
 }

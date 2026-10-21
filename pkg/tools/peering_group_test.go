@@ -43,7 +43,7 @@ func TestPeeringGroupList(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().List(gomock.Any(), gomock.Any()).Return(fakePeeringGroupPage(), nil)
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_list", map[string]any{})
 		text := assertResultText(t, res, err)
 
@@ -58,7 +58,7 @@ func TestPeeringGroupList(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().List(gomock.Any(), gomock.Any()).Return(nil, errors.New("peering groups unavailable"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_list", map[string]any{})
 		assertResultError(t, res, err, "peering groups unavailable")
 	})
@@ -70,7 +70,7 @@ func TestPeeringGroupGet(t *testing.T) {
 		tc.peeringGroup.EXPECT().Get(gomock.Any(), "ng-abc", gomock.Any()).
 			Return(fakePeeringGroup("ng-abc", "test-group"), nil)
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_get", map[string]any{"id": "ng-abc"})
 		text := assertResultText(t, res, err)
 
@@ -85,7 +85,7 @@ func TestPeeringGroupGet(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().Get(gomock.Any(), "bad-id", gomock.Any()).Return(nil, errors.New("not found"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_get", map[string]any{"id": "bad-id"})
 		assertResultError(t, res, err, "not found")
 	})
@@ -102,7 +102,7 @@ func TestPeeringGroupCreate(t *testing.T) {
 				return fakePeeringGroup("ng-new", req.Name), nil
 			})
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_create", map[string]any{
 			"name":        "my-group",
 			"description": "a group",
@@ -138,7 +138,7 @@ func TestPeeringGroupCreate(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().Create(gomock.Any(), gomock.Any()).Return(nil, errors.New("quota exceeded"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_create", map[string]any{
 			"name":        "x",
 			"district_id": "district-1",
@@ -158,7 +158,7 @@ func TestPeeringGroupUpdate(t *testing.T) {
 				return fakePeeringGroup("ng-1", req.Name), nil
 			})
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_update", map[string]any{
 			"id":          "ng-1",
 			"name":        "updated",
@@ -185,7 +185,7 @@ func TestPeeringGroupUpdate(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().Update(gomock.Any(), "ng-1", gomock.Any()).Return(nil, errors.New("conflict"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_update", map[string]any{
 			"id": "ng-1", "name": "updated", "district_id": "district-1",
 		})
@@ -199,7 +199,7 @@ func TestPeeringGroupPatch(t *testing.T) {
 		tc.peeringGroup.EXPECT().UpdatePartial(gomock.Any(), "ng-2", gomock.Any()).
 			Return(fakePeeringGroup("ng-2", "patched"), nil)
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_patch", map[string]any{
 			"id":          "ng-2",
 			"description": "patched desc",
@@ -211,7 +211,7 @@ func TestPeeringGroupPatch(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().UpdatePartial(gomock.Any(), "ng-2", gomock.Any()).Return(nil, errors.New("patch failed"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_patch", map[string]any{"id": "ng-2"})
 		assertResultError(t, res, err, "patch failed")
 	})
@@ -230,7 +230,7 @@ func TestPeeringGroupAddMember(t *testing.T) {
 				return fakePeeringGroup("ng-1", "my-group"), nil
 			})
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_add_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -249,7 +249,7 @@ func TestPeeringGroupAddMember(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().AddMember(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("not found"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_add_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -271,7 +271,7 @@ func TestPeeringGroupRemoveMember(t *testing.T) {
 				return fakePeeringGroup("ng-1", "my-group"), nil
 			})
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_remove_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -290,7 +290,7 @@ func TestPeeringGroupRemoveMember(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().RemoveMember(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil, errors.New("not a member"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_remove_member", map[string]any{
 			"id":         "ng-1",
 			"network_id": "net-1",
@@ -304,7 +304,7 @@ func TestPeeringGroupDelete(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().Delete(gomock.Any(), "ng-del").Return(nil)
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_delete", map[string]any{"id": "ng-del"})
 		text := assertResultText(t, res, err)
 		if text == "" {
@@ -316,24 +316,8 @@ func TestPeeringGroupDelete(t *testing.T) {
 		tc := newPeeringGroupTestCtx(t)
 		tc.peeringGroup.EXPECT().Delete(gomock.Any(), "ng-del").Return(errors.New("in use"))
 
-		s := newTestServer(t, tc.client, WithPeeringGroups())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_peering_group_delete", map[string]any{"id": "ng-del"})
 		assertResultError(t, res, err, "in use")
-	})
-}
-
-func TestPeeringGroupToolsGatedByFeatureFlag(t *testing.T) {
-	t.Run("DisabledByDefault", func(t *testing.T) {
-		s := newTestServer(t, nil)
-		if s.GetTool("eos_compute_peering_group_list") != nil {
-			t.Error("expected eos_compute_peering_group_list to be absent when the peering-groups flag is disabled")
-		}
-	})
-
-	t.Run("EnabledByOption", func(t *testing.T) {
-		s := newTestServer(t, nil, WithPeeringGroups())
-		if s.GetTool("eos_compute_peering_group_list") == nil {
-			t.Error("expected eos_compute_peering_group_list to be registered when the peering-groups flag is enabled")
-		}
 	})
 }
