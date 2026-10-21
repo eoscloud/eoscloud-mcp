@@ -1,19 +1,21 @@
 package tools
 
-// Option configures which optional tool groups RegisterAll registers.
+// Option configured which optional tool groups RegisterAll registered. All
+// tool groups are now always registered, so no Option has any effect.
 type Option func(*options)
 
-type options struct {
-	loadBalancers bool
-	peeringGroups bool
-}
+type options struct{}
 
-// WithLoadBalancers registers the load balancer tools.
+// WithLoadBalancers is a no-op kept for backwards compatibility.
+//
+// Deprecated: load balancer tools are always registered.
 func WithLoadBalancers() Option {
-	return func(o *options) { o.loadBalancers = true }
+	return func(*options) {}
 }
 
-// WithPeeringGroups registers the peering group tools.
+// WithPeeringGroups is a no-op kept for backwards compatibility.
+//
+// Deprecated: peering group tools are always registered.
 func WithPeeringGroups() Option {
-	return func(o *options) { o.peeringGroups = true }
+	return func(*options) {}
 }

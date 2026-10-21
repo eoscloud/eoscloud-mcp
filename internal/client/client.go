@@ -56,8 +56,6 @@ func bindEnvVars() {
 	MustBindEnv(ViperKeyClientSecret, EnvNameClientSecret)
 	MustBindEnv(ViperKeyTokenStoreDir, EnvNameTokenStoreDir)
 	MustBindEnv(ViperKeyBaseDomain, EnvNameBaseDomain)
-	MustBindEnv(ViperKeyFeatureLoadBalancers, EnvNameFeatureLoadBalancers)
-	MustBindEnv(ViperKeyFeaturePeeringGroups, EnvNameFeaturePeeringGroups)
 }
 
 // resolveConfigFile points viper at the configuration search path. Viper reads
@@ -127,8 +125,6 @@ func SetupConfig() {
 
 	resolveConfigFile()
 	readConfigIfExists(os.Stderr)
-
-	SetupFeatureFlags()
 }
 
 // NewEosClient constructs an eoscloud.Client using configuration from Viper.

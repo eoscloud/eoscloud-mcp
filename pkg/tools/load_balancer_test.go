@@ -44,7 +44,7 @@ func TestLoadBalancerList(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().List(gomock.Any(), gomock.Any()).Return(fakeLoadBalancerPage(), nil)
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_list", map[string]any{})
 		text := assertResultText(t, res, err)
 
@@ -59,7 +59,7 @@ func TestLoadBalancerList(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().List(gomock.Any(), gomock.Any()).Return(nil, errors.New("load balancers unavailable"))
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_list", map[string]any{})
 		assertResultError(t, res, err, "load balancers unavailable")
 	})
@@ -73,7 +73,7 @@ func TestLoadBalancerGet(t *testing.T) {
 		tc.loadBalancer.EXPECT().Get(gomock.Any(), "lb-abc", gomock.Any()).
 			Return(fakeLoadBalancer("lb-abc", "test-lb"), nil)
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_get", map[string]any{"id": "lb-abc"})
 		text := assertResultText(t, res, err)
 
@@ -88,7 +88,7 @@ func TestLoadBalancerGet(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().Get(gomock.Any(), "bad-id", gomock.Any()).Return(nil, errors.New("not found"))
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_get", map[string]any{"id": "bad-id"})
 		assertResultError(t, res, err, "not found")
 	})
@@ -107,7 +107,7 @@ func TestLoadBalancerCreate(t *testing.T) {
 				return fakeLoadBalancer("lb-new", req.Name), nil
 			})
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_create", map[string]any{
 			"name":              "my-lb",
 			"protocol":          "tcp",
@@ -159,7 +159,7 @@ func TestLoadBalancerCreate(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().Create(gomock.Any(), gomock.Any()).Return(nil, errors.New("quota exceeded"))
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_create", map[string]any{
 			"name":            "x",
 			"protocol":        "udp",
@@ -180,7 +180,7 @@ func TestLoadBalancerUpdate(t *testing.T) {
 		tc.loadBalancer.EXPECT().Update(gomock.Any(), "lb-1", gomock.Any()).
 			Return(fakeLoadBalancer("lb-1", "updated"), nil)
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_update", map[string]any{
 			"id":           "lb-1",
 			"name":         "updated",
@@ -194,7 +194,7 @@ func TestLoadBalancerUpdate(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().Update(gomock.Any(), "lb-1", gomock.Any()).Return(nil, errors.New("conflict"))
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_update", map[string]any{
 			"id": "lb-1", "name": "updated", "protocol": "tcp", "source_ports": []any{"443"},
 		})
@@ -210,7 +210,7 @@ func TestLoadBalancerPatch(t *testing.T) {
 		tc.loadBalancer.EXPECT().UpdatePartial(gomock.Any(), "lb-2", gomock.Any()).
 			Return(fakeLoadBalancer("lb-2", "patched"), nil)
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_patch", map[string]any{
 			"id":          "lb-2",
 			"description": "patched desc",
@@ -222,7 +222,7 @@ func TestLoadBalancerPatch(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().UpdatePartial(gomock.Any(), "lb-2", gomock.Any()).Return(nil, errors.New("patch failed"))
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_patch", map[string]any{"id": "lb-2"})
 		assertResultError(t, res, err, "patch failed")
 	})
@@ -235,7 +235,7 @@ func TestLoadBalancerDelete(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().Delete(gomock.Any(), "lb-del").Return(nil)
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_delete", map[string]any{"id": "lb-del"})
 		text := assertResultText(t, res, err)
 		if text == "" {
@@ -247,26 +247,8 @@ func TestLoadBalancerDelete(t *testing.T) {
 		tc := newLoadBalancerTestCtx(t)
 		tc.loadBalancer.EXPECT().Delete(gomock.Any(), "lb-del").Return(errors.New("in use"))
 
-		s := newTestServer(t, tc.client, WithLoadBalancers())
+		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_load_balancer_delete", map[string]any{"id": "lb-del"})
 		assertResultError(t, res, err, "in use")
-	})
-}
-
-// ---- feature flag gating ----
-
-func TestLoadBalancerToolsGatedByFeatureFlag(t *testing.T) {
-	t.Run("DisabledByDefault", func(t *testing.T) {
-		s := newTestServer(t, nil)
-		if s.GetTool("eos_compute_load_balancer_list") != nil {
-			t.Error("expected eos_compute_load_balancer_list to be absent when the load-balancers flag is disabled")
-		}
-	})
-
-	t.Run("EnabledByOption", func(t *testing.T) {
-		s := newTestServer(t, nil, WithLoadBalancers())
-		if s.GetTool("eos_compute_load_balancer_list") == nil {
-			t.Error("expected eos_compute_load_balancer_list to be registered when the load-balancers flag is enabled")
-		}
 	})
 }

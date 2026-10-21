@@ -12,13 +12,9 @@ import (
 
 // RegisterAll registers the eos cloud MCP tools on s. Every handler calls the
 // eos cloud API through client, with the identity client was built with.
-// Load balancer and peering group tools are registered only when the
-// matching option is passed. RegisterAll reads no global configuration.
+// RegisterAll reads no global configuration. opts are accepted for backwards
+// compatibility and have no effect.
 func RegisterAll(s *server.MCPServer, client sdk.Client, opts ...Option) {
-	var o options
-	for _, opt := range opts {
-		opt(&o)
-	}
 	registerBlockTools(s, client)
 	registerDistrictTools(s, client)
 	registerProductTools(s, client)
@@ -41,12 +37,8 @@ func RegisterAll(s *server.MCPServer, client sdk.Client, opts ...Option) {
 	registerObjectStorageDistrictTools(s, client)
 	registerObjectStorageProductTools(s, client)
 	registerVMGroupTools(s, client)
-	if o.loadBalancers {
-		registerLoadBalancerTools(s, client)
-	}
-	if o.peeringGroups {
-		registerPeeringGroupTools(s, client)
-	}
+	registerLoadBalancerTools(s, client)
+	registerPeeringGroupTools(s, client)
 
 	organization.RegisterOrganizationTools(s, client)
 	organization.RegisterRealmTools(s, client)

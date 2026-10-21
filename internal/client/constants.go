@@ -10,12 +10,6 @@ const (
 	EnvNameClientSecret   = "EOS_CLIENT_SECRET"
 )
 
-// Feature-flag environment variable names; see features.go.
-const (
-	EnvNameFeatureLoadBalancers = "EOS_MCP_FEATURE_LOAD_BALANCERS"
-	EnvNameFeaturePeeringGroups = "EOS_MCP_FEATURE_PEERING_GROUPS"
-)
-
 // Viper keys, which double as the keys in config.yaml.
 const (
 	ViperKeyBaseDomain     = "basedomain"
@@ -23,7 +17,4 @@ const (
 	ViperKeyTokenStoreDir  = "tokenstore"
 	ViperKeyClientID       = "clientid"
 	ViperKeyClientSecret   = "clientsecret"
-
-	ViperKeyFeatureLoadBalancers = "feature.loadbalancers"
-	ViperKeyFeaturePeeringGroups = "feature.peeringgroups"
 )
