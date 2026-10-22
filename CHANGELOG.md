@@ -1,3 +1,13 @@
+# [0.15.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.14.1...v0.15.0) - 2026-10-21
+
+### 🚀 Features
+
+- _(compute)_ Load balancer and peering groups general availibility (#7) [_(2e2129f)_](https://github.com/eoscloud/eoscloud-mcp/commit/2e2129f96bfcd5697971328966afe0cabd23e9bb)
+
+### 🐛 Bug Fixes
+
+- _(compute)_ consistent network peering group naming (#5) [_(7430a5e)_](https://github.com/eoscloud/eoscloud-mcp/commit/7430a5ec1cc0ef21b9988202fc97b80129b56002)
+
 # [0.14.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.14.0...v0.14.1) - 2026-10-20
 
 ### ⏩ CI/CD
