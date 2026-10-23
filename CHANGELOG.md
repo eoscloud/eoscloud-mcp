@@ -1,3 +1,9 @@
+# [0.15.2](https://github.com/eoscloud/eoscloud-mcp/compare/v0.15.1...v0.15.2) - 2026-10-23
+
+### 🐛 Bug Fixes
+
+- execute postinstall on macos only (#10) [_(7c37174)_](https://github.com/eoscloud/eoscloud-mcp/commit/7c37174bf3a9a5db9ad87fe32b758eaa2856da50)
+
 # [0.15.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.15.0...v0.15.1) - 2026-10-23
 
 ### 🐛 Bug Fixes
