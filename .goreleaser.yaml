@@ -98,6 +98,12 @@ homebrew_casks:
     binaries:
       - eoscloud-mcp
 
+    # The binary is unsigned; drop the quarantine flag so Gatekeeper lets it run.
+    hooks:
+      post:
+        install_steps: |
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/eoscloud-mcp"]
+
     url:
       template: "https://github.com/eoscloud/eoscloud-mcp/releases/download/{{ .Tag }}/{{ .ArtifactName }}"
 
@@ -116,11 +122,6 @@ homebrew_casks:
     commit_author:
       name: eoscloud-release[bot]
       email: 342964301+eoscloud-release[bot]@users.noreply.github.com
-
-    hooks:
-      post:
-        install: |
-          system_command "/usr/bin/xattr", args: ["-d", "com.apple.quarantine", "/opt/homebrew/bin/eoscloud-mcp"]
 
 release:
   github:
