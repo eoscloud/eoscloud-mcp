@@ -1,3 +1,9 @@
+# [0.15.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.15.0...v0.15.1) - 2026-10-23
+
+### 🐛 Bug Fixes
+
+- Remove warning when installing or uprgading via homebrew (#8) [_(0038f2a)_](https://github.com/eoscloud/eoscloud-mcp/commit/0038f2a5749286f225e6aa603435227d10117082)
+
 # [0.15.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.14.1...v0.15.0) - 2026-10-21
 
 ### 🚀 Features
