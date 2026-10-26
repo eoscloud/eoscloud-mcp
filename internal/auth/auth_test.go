@@ -217,19 +217,39 @@ func TestExtractClaims(t *testing.T) {
 		now := time.Now().Truncate(time.Second)
 		iat := now.Add(-10 * time.Minute)
 		payload := map[string]any{
-			"sub":          "user-123",
-			"realm":        "my-realm",
-			"organization": "my-org",
-			"exp":          float64(now.Unix()),
-			"iat":          float64(iat.Unix()),
+			"aud":       []any{},
+			"client_id": "0193a1d2-5e7f-7c41-9b2a-6f0e8d3c4b17",
+			"eos": map[string]any{
+				"org":   "0192e4f8-3a6b-7d52-8e19-c7b5a2f0d364",
+				"realm": "0194c7a0-9d2e-7f13-a6c8-1e4b9d7f2a05",
+				"roles": []any{
+					"organization:admin",
+					"billing:admin",
+					"realm:admin",
+					"compute:network-manager",
+					"compute:vm-manager",
+					"compute:volume-manager",
+					"object-storage:manager",
+				},
+			},
+			"exp": float64(now.Unix()),
+			"iat": float64(iat.Unix()),
+			"iss": "https://auth.eoscloud.home/",
+			"jti": "7c2e9a41-d3b6-4f85-9e07-a8f1c5d26b93",
+			"nbf": float64(iat.Unix()),
+			"scp": []any{
+				"organization.0192e4f8-3a6b-7d52-8e19-c7b5a2f0d364",
+				"realm.0194c7a0-9d2e-7f13-a6c8-1e4b9d7f2a05",
+			},
+			"sub": "b5f1e7c3-2a94-4d68-8b3e-6c0d9f4a7e21",
 		}
 		token, err := makeJWT(payload)
 		require.NoError(t, err)
 		got, err := ExtractClaims(token)
 		require.NoError(t, err)
-		assert.Equal(t, "user-123", got.Subject)
-		assert.Equal(t, "my-realm", got.Realm)
-		assert.Equal(t, "my-org", got.Org)
+		assert.Equal(t, "b5f1e7c3-2a94-4d68-8b3e-6c0d9f4a7e21", got.Subject)
+		assert.Equal(t, "0194c7a0-9d2e-7f13-a6c8-1e4b9d7f2a05", got.Realm)
+		assert.Equal(t, "0192e4f8-3a6b-7d52-8e19-c7b5a2f0d364", got.Org)
 		assert.Equal(t, time.Unix(now.Unix(), 0), got.Expiry)
 		assert.Equal(t, time.Unix(iat.Unix(), 0), got.IssuedAt)
 	})
@@ -287,10 +307,13 @@ func TestExtractClaims(t *testing.T) {
 
 	t.Run("wrong_type_field_stays_zero_no_error", func(t *testing.T) {
 		t.Parallel()
-		// sub and realm are ints instead of strings — fields should stay empty, no error.
+		// sub, eos.realm and eos.org are ints instead of strings — fields should stay empty, no error.
 		payload := map[string]any{
-			"sub":   42,
-			"realm": 99,
+			"sub": 42,
+			"eos": map[string]any{
+				"realm": 99,
+				"org":   7,
+			},
 		}
 		token, err := makeJWT(payload)
 		require.NoError(t, err)
@@ -298,6 +321,20 @@ func TestExtractClaims(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, got.Subject, "Subject should be empty for wrong type")
 		assert.Empty(t, got.Realm, "Realm should be empty for wrong type")
+		assert.Empty(t, got.Org, "Org should be empty for wrong type")
+	})
+
+	t.Run("eos_claim_wrong_type_no_error", func(t *testing.T) {
+		t.Parallel()
+		payload := map[string]any{
+			"eos": "not-an-object",
+		}
+		token, err := makeJWT(payload)
+		require.NoError(t, err)
+		got, err := ExtractClaims(token)
+		require.NoError(t, err)
+		assert.Empty(t, got.Realm)
+		assert.Empty(t, got.Org)
 	})
 
 	t.Run("numeric_exp_and_iat_parsed_correctly", func(t *testing.T) {

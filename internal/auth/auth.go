@@ -189,11 +189,13 @@ func ExtractClaims(accessToken string) (*Claims, error) {
 	if v, ok := raw["sub"].(string); ok {
 		claims.Subject = v
 	}
-	if v, ok := raw["realm"].(string); ok {
-		claims.Realm = v
-	}
-	if v, ok := raw["organization"].(string); ok {
-		claims.Org = v
+	if eos, ok := raw["eos"].(map[string]any); ok {
+		if v, ok := eos["realm"].(string); ok {
+			claims.Realm = v
+		}
+		if v, ok := eos["org"].(string); ok {
+			claims.Org = v
+		}
 	}
 	if v, ok := raw["exp"].(float64); ok {
 		claims.Expiry = time.Unix(int64(v), 0)
