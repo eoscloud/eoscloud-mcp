@@ -64,10 +64,12 @@ func newOAuthFakeServer(t *testing.T, opts ...oauthFakeOption) *oauthFakeServer 
 		// ExtractClaims works without complaint.
 		expUnix := time.Now().Add(time.Hour).Unix()
 		payload := map[string]any{
-			"sub":          "test-user",
-			"realm":        "test-realm",
-			"organization": "test-org",
-			"exp":          float64(expUnix),
+			"sub": "test-user",
+			"eos": map[string]any{
+				"realm": "test-realm",
+				"org":   "test-org",
+			},
+			"exp": float64(expUnix),
 		}
 		raw, _ := json.Marshal(payload)
 		header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"RS256","typ":"JWT"}`))

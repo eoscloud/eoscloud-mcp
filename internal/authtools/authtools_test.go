@@ -184,9 +184,11 @@ func TestHandleWhoAmI(t *testing.T) {
 		payload := map[string]any{
 			"sub":                "alice",
 			"preferred_username": "alice@example.com",
-			"realm":              "test-realm",
-			"organization":       "test-org",
-			"exp":                float64(expiry.Unix()),
+			"eos": map[string]any{
+				"realm": "test-realm",
+				"org":   "test-org",
+			},
+			"exp": float64(expiry.Unix()),
 		}
 		tok := &oauth2.Token{
 			AccessToken:  makeAuthJWT(t, payload),
@@ -302,9 +304,11 @@ func TestHandleWhoAmI(t *testing.T) {
 
 		// Seed a client-credentials token with realm/org claims.
 		payload := map[string]any{
-			"sub":          "svc-account",
-			"realm":        "cc-realm",
-			"organization": "cc-org",
+			"sub": "svc-account",
+			"eos": map[string]any{
+				"realm": "cc-realm",
+				"org":   "cc-org",
+			},
 		}
 		ccTok := &oauth2.Token{
 			AccessToken: makeAuthJWT(t, payload),
