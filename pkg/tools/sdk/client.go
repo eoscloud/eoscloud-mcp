@@ -26,7 +26,10 @@ type Client interface {
 	PortForward() PortForwardClient
 	Block() BlockClient
 	District() DistrictClient
-	Product() ProductClient
+	VMProduct() VMProductClient
+	VolumeProduct() VolumeProductClient
+	PublicIPProduct() PublicIPProductClient
+	LoadBalancerProduct() LoadBalancerProductClient
 
 	// Object storage resources
 	OSUser() OSUserClient

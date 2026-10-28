@@ -34,11 +34,20 @@ func (a *clientAdapter) PublicIP() PublicIPClient         { return a.c.Compute.P
 func (a *clientAdapter) PortForward() PortForwardClient   { return a.c.Compute.Forward }
 func (a *clientAdapter) Block() BlockClient               { return a.c.Compute.Block }
 func (a *clientAdapter) District() DistrictClient         { return a.c.Compute.District }
-func (a *clientAdapter) Product() ProductClient           { return a.c.Compute.Product }
-func (a *clientAdapter) OSUser() OSUserClient             { return a.c.ObjectStorage.User }
-func (a *clientAdapter) OSBucket() OSBucketClient         { return a.c.ObjectStorage.Bucket }
-func (a *clientAdapter) OSDistrict() OSDistrictClient     { return a.c.ObjectStorage.District }
-func (a *clientAdapter) OSProduct() OSProductClient       { return a.c.ObjectStorage.Product }
+func (a *clientAdapter) VMProduct() VMProductClient       { return a.c.Compute.VMProduct }
+func (a *clientAdapter) VolumeProduct() VolumeProductClient {
+	return a.c.Compute.VolumeProduct
+}
+func (a *clientAdapter) PublicIPProduct() PublicIPProductClient {
+	return a.c.Compute.PublicIPProduct
+}
+func (a *clientAdapter) LoadBalancerProduct() LoadBalancerProductClient {
+	return a.c.Compute.LoadBalancerProduct
+}
+func (a *clientAdapter) OSUser() OSUserClient         { return a.c.ObjectStorage.User }
+func (a *clientAdapter) OSBucket() OSBucketClient     { return a.c.ObjectStorage.Bucket }
+func (a *clientAdapter) OSDistrict() OSDistrictClient { return a.c.ObjectStorage.District }
+func (a *clientAdapter) OSProduct() OSProductClient   { return a.c.ObjectStorage.Product }
 
 func (a *clientAdapter) ObjectStorageRealmStats(ctx context.Context) (*commonmodel.Statistics, error) {
 	return a.c.ObjectStorage.Stats(ctx)

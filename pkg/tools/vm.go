@@ -141,7 +141,7 @@ func registerVMCreate(s *server.MCPServer, client sdk.Client) {
 			mcp.WithDescription("Create a new virtual machine."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the virtual machine.")),
 			mcp.WithString("block_id", mcp.Required(), mcp.Description("Block (availability zone) ID.")),
-			mcp.WithString("product_id", mcp.Required(), mcp.Description("Product (instance type) ID.")),
+			mcp.WithString("product_id", mcp.Required(), mcp.Description("VM product (instance type) ID. Use eos_compute_vm_product_list to discover available products.")),
 			mcp.WithString("network_id", mcp.Required(), mcp.Description("Network ID.")),
 			mcp.WithString("image_id", mcp.Description("VM image ID. Provide either image_id or template_id.")),
 			mcp.WithString("template_id", mcp.Description("VM template ID. Provide either image_id or template_id.")),
@@ -317,7 +317,7 @@ func registerVMUpscale(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_upscale",
 			mcp.WithDescription("Upscale a virtual machine to a larger product (instance type)."),
 			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
-			mcp.WithString("product_id", mcp.Required(), mcp.Description("Target product (instance type) ID.")),
+			mcp.WithString("product_id", mcp.Required(), mcp.Description("Target VM product (instance type) ID. Use eos_compute_vm_product_list to discover available products.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

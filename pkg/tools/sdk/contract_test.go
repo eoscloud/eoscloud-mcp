@@ -8,7 +8,10 @@ import (
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/ip"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/loadbalancer"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/network"
-	"go.eoscloud.io/go-eoscloud/eoscloud/compute/product"
+	ipproduct "go.eoscloud.io/go-eoscloud/eoscloud/compute/product/ip"
+	lbproduct "go.eoscloud.io/go-eoscloud/eoscloud/compute/product/loadbalancer"
+	vmproduct "go.eoscloud.io/go-eoscloud/eoscloud/compute/product/vm"
+	volumeproduct "go.eoscloud.io/go-eoscloud/eoscloud/compute/product/volume"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/vm"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/vm/groups"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/vm/image"
@@ -40,7 +43,10 @@ var _ PortForwardClient = (forward.APIClient)(nil)
 var _ VMSnapshotClient = (snapshot.APIClient)(nil)
 var _ VMTemplateClient = (template.APIClient)(nil)
 var _ BlockClient = (block.APIClient)(nil)
-var _ ProductClient = (product.APIClient)(nil)
+var _ VMProductClient = (vmproduct.APIClient)(nil)
+var _ VolumeProductClient = (volumeproduct.APIClient)(nil)
+var _ PublicIPProductClient = (ipproduct.APIClient)(nil)
+var _ LoadBalancerProductClient = (lbproduct.APIClient)(nil)
 var _ VMImageClient = (image.APIClient)(nil)
 
 // Object-storage resource interfaces.
