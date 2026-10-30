@@ -109,3 +109,10 @@ func parsePortForwardTarget(s string) *model.PortForwardTargetValue {
 		return model.NewPortForwardTarget(model.NewPortForwardTargetIP(s))
 	}
 }
+
+// Name rules of the compute API, appended to the name parameter descriptions.
+const (
+	descNameRule       = "3 to 255 characters: letters, digits, underscores and hyphens."
+	descVMNameRule     = "3 to 45 characters: letters, digits and hyphens, not only digits."
+	descVolumeNameRule = "3 to 72 characters: letters, digits, underscores and hyphens."
+)

@@ -51,7 +51,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_create",
 			mcp.WithDescription("Create a new ACL."),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the ACL.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the ACL. "+descNameRule)),
 			mcp.WithString("block_id", mcp.Required(), mcp.Description("Block (availability zone) ID.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
