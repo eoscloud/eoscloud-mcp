@@ -77,10 +77,10 @@ func ParseListValues(req mcp.CallToolRequest) url.Values {
 		applyFilterValues(v, filter)
 	}
 	if page := mcp.ParseInt(req, "page", 0); page > 0 {
-		v.Set("page", strconv.Itoa(page))
+		v.Set("_page", strconv.Itoa(page))
 	}
 	if pageSize := mcp.ParseInt(req, "page_size", 0); pageSize > 0 {
-		v.Set("page_size", strconv.Itoa(pageSize))
+		v.Set("_page_size", strconv.Itoa(pageSize))
 	}
 	return v
 }
