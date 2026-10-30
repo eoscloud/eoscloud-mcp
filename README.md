@@ -56,7 +56,7 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 
 Every `*_list` tool accepts these optional parameters:
 
-- `filter` — server-side filter as comma-separated `key=value` pairs (e.g. `name=foo,status=running`).
+- `filter` — server-side filter as comma-separated `key=value` pairs (e.g. `name=web-1,status=ready`). Values match exactly; use `name__contains=web` for a part of a name. A key the resource does not support is ignored.
 - `page`, `page_size` — pagination.
 - `fields` — client-side projection: comma-separated list of top-level keys to keep on each result item, to reduce response size.
 

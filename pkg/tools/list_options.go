@@ -15,8 +15,9 @@ import (
 func withListOptions() []mcp.ToolOption {
 	return []mcp.ToolOption{
 		mcp.WithString("filter",
-			mcp.Description("Server-side filter as comma-separated key=value pairs (e.g. \"name=foo,status=running\"). "+
-				"Each key becomes a query parameter; supported keys depend on the resource."),
+			mcp.Description("Server-side filter as comma-separated key=value pairs (e.g. \"name=web-1,status=ready\"). "+
+				"Each key becomes a query parameter. Values match exactly; for a part of a name use name__contains=web. "+
+				"Supported keys depend on the resource, and a key the resource does not support is ignored, so check that the result is filtered."),
 		),
 		mcp.WithNumber("page",
 			mcp.Description("1-based page number (default: server default, typically 1)."),

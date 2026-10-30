@@ -68,7 +68,7 @@ func registerVolumeCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_volume_create",
 			mcp.WithDescription("Create a new volume."),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the volume.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the volume. "+descVolumeNameRule)),
 			mcp.WithString("block_id", mcp.Required(), mcp.Description("Block (availability zone) ID.")),
 			mcp.WithNumber("capacity", mcp.Required(), mcp.Description("Volume capacity in MB (e.g. 10000 for 10 GB).")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
@@ -94,7 +94,7 @@ func registerVolumeUpdate(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_volume_update",
 			mcp.WithDescription("Update a volume's mutable fields. To resize, use `compute_volume_grow`."),
 			mcp.WithString("id", mcp.Required(), mcp.Description(descVolumeID)),
-			mcp.WithString("name", mcp.Required(), mcp.Description("New name.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descVolumeNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -117,7 +117,7 @@ func registerVolumePatch(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_volume_patch",
 			mcp.WithDescription("Partially update a volume (only provided fields are changed). To resize, use `compute_volume_grow`."),
 			mcp.WithString("id", mcp.Required(), mcp.Description(descVolumeID)),
-			mcp.WithString("name", mcp.Description("New name.")),
+			mcp.WithString("name", mcp.Description("New name. "+descVolumeNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

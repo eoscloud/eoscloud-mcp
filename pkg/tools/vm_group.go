@@ -66,7 +66,7 @@ func registerVMGroupCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_create",
 			mcp.WithDescription("Create a new VM group."),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the VM group.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the VM group. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 			mcp.WithString("district_id", mcp.Required(), mcp.Description("ID of the district (availability zone) the VM group belongs to.")),
 		),
@@ -92,7 +92,7 @@ func registerVMGroupUpdate(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_group_update",
 			mcp.WithDescription("Update a VM group's mutable fields."),
 			mcp.WithString("id", mcp.Required(), mcp.Description(descVMGroupID)),
-			mcp.WithString("name", mcp.Required(), mcp.Description("New name.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -117,7 +117,7 @@ func registerVMGroupPatch(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_group_patch",
 			mcp.WithDescription("Partially update a VM group (only provided fields are changed)."),
 			mcp.WithString("id", mcp.Required(), mcp.Description(descVMGroupID)),
-			mcp.WithString("name", mcp.Description("New name.")),
+			mcp.WithString("name", mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
