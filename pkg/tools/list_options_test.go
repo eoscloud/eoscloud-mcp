@@ -82,7 +82,7 @@ func TestParseListValues(t *testing.T) {
 		{
 			name: "page_and_page_size_positive_emitted",
 			args: map[string]any{"page": float64(2), "page_size": float64(25)},
-			want: url.Values{"page": {"2"}, "page_size": {"25"}},
+			want: url.Values{"_page": {"2"}, "_page_size": {"25"}},
 		},
 		{
 			name: "page_zero_ignored",
@@ -107,7 +107,7 @@ func TestParseListValues(t *testing.T) {
 		{
 			name: "filter_combined_with_paging",
 			args: map[string]any{"filter": "status=active", "page": float64(3), "page_size": float64(10)},
-			want: url.Values{"status": {"active"}, "page": {"3"}, "page_size": {"10"}},
+			want: url.Values{"status": {"active"}, "_page": {"3"}, "_page_size": {"10"}},
 		},
 	}
 
