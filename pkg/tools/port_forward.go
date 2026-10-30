@@ -190,6 +190,6 @@ func registerPortForwardDelete(s *server.MCPServer, client sdk.Client) {
 }
 
 const (
-	descListener    = "Listener IP (public IP ID or address): a public IP of the network that is not attached to a VM, such as the network's default public IP."
+	descListener    = "ID of the listener public IP (an address is not accepted): a public IP of the network that is not attached to a VM, such as the network's default public IP."
 	descSourcePorts = "Source port list. Required when protocol is 'tcp' or 'udp'."
 )
