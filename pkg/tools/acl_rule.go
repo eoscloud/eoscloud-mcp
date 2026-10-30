@@ -45,7 +45,7 @@ func registerACLRuleGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_rule_get",
 			mcp.WithDescription("Get details of a specific ACL rule."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL rule.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL rule.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -63,7 +63,7 @@ func registerACLRuleCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_rule_create",
 			mcp.WithDescription("Create a new ACL rule. Protocol values: 'tcp', 'udp', 'icmp4', 'icmp6', 'any'. Action values: 'allow', 'drop'."),
-			mcp.WithString("acl_id", mcp.Required(), mcp.Description("ID of the parent ACL.")),
+			mcp.WithString("acl_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the parent ACL.")),
 			mcp.WithString("name", mcp.Description("Optional name. "+descNameRule)),
 			mcp.WithString("action", mcp.Required(), mcp.Description("Action: 'allow' or 'drop'.")),
 			mcp.WithString("protocol", mcp.Description("Protocol: 'tcp', 'udp', 'icmp4', 'icmp6', or 'any'.")),
@@ -106,7 +106,7 @@ func registerACLRulePatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_rule_patch",
 			mcp.WithDescription("Update an ACL rule's fields (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL rule.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL rule.")),
 			mcp.WithString("name", mcp.Description("Name. "+descNameRule)),
 			mcp.WithString("action", mcp.Description("Action: 'allow' or 'drop'.")),
 			mcp.WithString("protocol", mcp.Description("Protocol: 'tcp', 'udp', 'icmp4', 'icmp6', or 'any'.")),
@@ -149,7 +149,7 @@ func registerACLRuleDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_rule_delete",
 			mcp.WithDescription("Delete an ACL rule."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL rule to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL rule to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

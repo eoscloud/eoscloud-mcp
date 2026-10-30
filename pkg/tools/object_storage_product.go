@@ -34,7 +34,7 @@ func registerObjectStorageProductTools(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_product_get",
 			mcp.WithDescription("Get details of a specific object storage product (storage tier / pricing model) by id."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the object storage product.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage product.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

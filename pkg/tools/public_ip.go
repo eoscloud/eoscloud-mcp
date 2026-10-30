@@ -50,7 +50,7 @@ func registerPublicIPGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_get",
 			mcp.WithDescription("Get details of a specific public IP address."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPublicIPID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPublicIPID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -67,7 +67,7 @@ func registerPublicIPCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_create",
 			mcp.WithDescription("Allocate a new public IP address."),
-			mcp.WithString("network_id", mcp.Required(), mcp.Description("Network ID to associate the public IP with.")),
+			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Network ID to associate the public IP with.")),
 			mcp.WithNumber("ip_family", mcp.Required(), mcp.Description("IP family: 4 for IPv4, 6 for IPv6.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -88,7 +88,7 @@ func registerPublicIPUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_update",
 			mcp.WithDescription("Update a public IP's mutable fields."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPublicIPID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPublicIPID)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -109,7 +109,7 @@ func registerPublicIPPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_patch",
 			mcp.WithDescription("Partially update a public IP (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPublicIPID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPublicIPID)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -130,7 +130,7 @@ func registerPublicIPDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_delete",
 			mcp.WithDescription("Release (delete) a public IP address."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the public IP to release.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the public IP to release.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -146,8 +146,8 @@ func registerPublicIPAttach(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_attach",
 			mcp.WithDescription("Attach a public IP address to a virtual machine."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPublicIPID)),
-			mcp.WithString("vm_id", mcp.Required(), mcp.Description("ID of the virtual machine to attach to.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPublicIPID)),
+			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the virtual machine to attach to.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -167,7 +167,7 @@ func registerPublicIPDetach(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_detach",
 			mcp.WithDescription("Detach a public IP address from its virtual machine."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPublicIPID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPublicIPID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

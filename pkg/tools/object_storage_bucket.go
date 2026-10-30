@@ -50,7 +50,7 @@ func registerObjectStorageBucketGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_get",
 			mcp.WithDescription("Get details of a specific object storage bucket."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descBucketID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descBucketID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -68,8 +68,8 @@ func registerObjectStorageBucketCreate(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_object_storage_bucket_create",
 			mcp.WithDescription("Create a new object storage bucket."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the object storage bucket.")),
-			mcp.WithString("product_id", mcp.Required(), mcp.Description("ID of the object storage product (storage tier / pricing model). Use eos_object_storage_product_list to discover available products.")),
-			mcp.WithString("district_id", mcp.Required(), mcp.Description("ID of the object storage district (availability zone). Use eos_object_storage_district_list to discover available districts.")),
+			mcp.WithString("product_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage product (storage tier / pricing model). Use eos_object_storage_product_list to discover available products.")),
+			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage district (availability zone). Use eos_object_storage_district_list to discover available districts.")),
 			mcp.WithNumber("quota", mcp.Required(), mcp.Description("Quota for the bucket in MB (e.g. 10000 for 10 GB).")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
@@ -96,7 +96,7 @@ func registerObjectStorageBucketPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_patch",
 			mcp.WithDescription("Partially update an object storage bucket (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descBucketID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descBucketID)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -118,7 +118,7 @@ func registerObjectStorageBucketDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_delete",
 			mcp.WithDescription("Delete an object storage bucket."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the object storage bucket to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage bucket to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -134,7 +134,7 @@ func registerObjectStorageBucketGrow(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_grow",
 			mcp.WithDescription("Grow the quota of an object storage bucket. The new quota must be larger than the current quota."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descBucketID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descBucketID)),
 			mcp.WithNumber("quota", mcp.Required(), mcp.Description("New quota in MB (e.g. 20000 for 20 GB), must be larger than the current quota.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -154,7 +154,7 @@ func registerObjectStorageBucketRecoverPolicy(s *server.MCPServer, client sdk.Cl
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_recover_policy",
 			mcp.WithDescription("Recover the policy of an object storage bucket, resetting it to its default state."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descBucketID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descBucketID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

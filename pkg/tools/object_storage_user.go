@@ -39,7 +39,7 @@ func registerObjectStorageUserReadTools(s *server.MCPServer, client sdk.Client) 
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_user_get",
 			mcp.WithDescription("Get details of a specific object storage user."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the object storage user.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage user.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -57,7 +57,7 @@ func registerObjectStorageUserWriteTools(s *server.MCPServer, client sdk.Client)
 		mcp.NewTool("eos_object_storage_user_create",
 			mcp.WithDescription("Create a new object storage user."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the object storage user.")),
-			mcp.WithString("district_id", mcp.Required(), mcp.Description("ID of the object storage district (availability zone). Use eos_object_storage_district_list to discover available districts.")),
+			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage district (availability zone). Use eos_object_storage_district_list to discover available districts.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -79,7 +79,7 @@ func registerObjectStorageUserWriteTools(s *server.MCPServer, client sdk.Client)
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_user_patch",
 			mcp.WithDescription("Partially update an object storage user's description."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the object storage user.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage user.")),
 			mcp.WithString("description", mcp.Required(), mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -99,7 +99,7 @@ func registerObjectStorageUserWriteTools(s *server.MCPServer, client sdk.Client)
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_user_delete",
 			mcp.WithDescription("Delete an object storage user."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the object storage user to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage user to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -115,7 +115,7 @@ func registerObjectStorageUserActionTools(s *server.MCPServer, client sdk.Client
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_user_reset",
 			mcp.WithDescription("Reset (rotate) an object storage user's access and secret keys. The previous credentials are invalidated immediately; any S3 client still using them will start failing. The response contains the newly issued keys."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the object storage user whose credentials should be reset.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage user whose credentials should be reset.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

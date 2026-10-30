@@ -49,7 +49,7 @@ func registerVMGroupGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_get",
 			mcp.WithDescription("Get details of a specific VM group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMGroupID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMGroupID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -68,7 +68,7 @@ func registerVMGroupCreate(s *server.MCPServer, client sdk.Client) {
 			mcp.WithDescription("Create a new VM group."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the VM group. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("Optional description.")),
-			mcp.WithString("district_id", mcp.Required(), mcp.Description("ID of the district (availability zone) the VM group belongs to.")),
+			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the district (availability zone) the VM group belongs to.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			groupReq := model.VMGroupRequest{
@@ -91,7 +91,7 @@ func registerVMGroupUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_update",
 			mcp.WithDescription("Update a VM group's mutable fields."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMGroupID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMGroupID)),
 			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
@@ -116,7 +116,7 @@ func registerVMGroupPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_patch",
 			mcp.WithDescription("Partially update a VM group (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMGroupID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMGroupID)),
 			mcp.WithString("name", mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
@@ -141,8 +141,8 @@ func registerVMGroupAddMember(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_add_member",
 			mcp.WithDescription("Add a VM to a VM group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMGroupID)),
-			mcp.WithString("vm_id", mcp.Required(), mcp.Description("ID of the VM to add to the group.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMGroupID)),
+			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the VM to add to the group.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -162,8 +162,8 @@ func registerVMGroupRemoveMember(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_remove_member",
 			mcp.WithDescription("Remove a VM from a VM group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMGroupID)),
-			mcp.WithString("vm_id", mcp.Required(), mcp.Description("ID of the VM to remove from the group.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMGroupID)),
+			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the VM to remove from the group.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -183,7 +183,7 @@ func registerVMGroupDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_delete",
 			mcp.WithDescription("Delete a VM group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the VM group to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the VM group to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

@@ -116,3 +116,8 @@ const (
 	descVMNameRule     = "3 to 45 characters: letters, digits and hyphens, not only digits."
 	descVolumeNameRule = "3 to 72 characters: letters, digits, underscores and hyphens."
 )
+
+// uuidPattern matches the UUIDs the compute and object storage APIs use as
+// resource IDs. It goes into the schema of every ID parameter, so a client
+// can reject a name passed as an ID before calling the API.
+const uuidPattern = `^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`
