@@ -48,7 +48,7 @@ func registerPeeringGroupGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_get",
 			mcp.WithDescription("Get details of a specific peering group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPeeringGroupID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -67,8 +67,8 @@ func registerPeeringGroupCreate(s *server.MCPServer, client sdk.Client) {
 			mcp.WithDescription("Create a new peering group."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the peering group. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("Optional description.")),
-			mcp.WithString("district_id", mcp.Required(), mcp.Description("ID of the district (availability zone) the peering group belongs to.")),
-			mcp.WithArray("network_ids", mcp.Description("Optional IDs of the networks that are initially members of the group."), mcp.WithStringItems()),
+			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the district (availability zone) the peering group belongs to.")),
+			mcp.WithArray("network_ids", mcp.Description("Optional IDs of the networks that are initially members of the group."), mcp.WithStringItems(mcp.Pattern(uuidPattern))),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			groupReq := model.PeeringGroupRequest{
@@ -92,11 +92,11 @@ func registerPeeringGroupUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_update",
 			mcp.WithDescription("Replace a peering group. All fields are sent; network_ids replaces the group's current member networks. Use eos_compute_peering_group_add_member / eos_compute_peering_group_remove_member to change membership incrementally."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPeeringGroupID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
 			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
-			mcp.WithString("district_id", mcp.Required(), mcp.Description("ID of the district (availability zone) the peering group belongs to.")),
-			mcp.WithArray("network_ids", mcp.Description("IDs of the networks that are members of the group."), mcp.WithStringItems()),
+			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the district (availability zone) the peering group belongs to.")),
+			mcp.WithArray("network_ids", mcp.Description("IDs of the networks that are members of the group."), mcp.WithStringItems(mcp.Pattern(uuidPattern))),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -121,7 +121,7 @@ func registerPeeringGroupPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_patch",
 			mcp.WithDescription("Partially update a peering group (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPeeringGroupID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
 			mcp.WithString("name", mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
@@ -146,8 +146,8 @@ func registerPeeringGroupAddMember(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_add_member",
 			mcp.WithDescription("Add a network to a peering group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPeeringGroupID)),
-			mcp.WithString("network_id", mcp.Required(), mcp.Description("ID of the network to add to the group.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
+			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network to add to the group.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -167,8 +167,8 @@ func registerPeeringGroupRemoveMember(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_remove_member",
 			mcp.WithDescription("Remove a network from a peering group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descPeeringGroupID)),
-			mcp.WithString("network_id", mcp.Required(), mcp.Description("ID of the network to remove from the group.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
+			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network to remove from the group.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -188,7 +188,7 @@ func registerPeeringGroupDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_delete",
 			mcp.WithDescription("Delete a peering group."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the peering group to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the peering group to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

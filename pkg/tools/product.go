@@ -54,7 +54,7 @@ func registerComputeProductTools[T any](s *server.MCPServer, kind, noun string, 
 	s.AddTool(
 		mcp.NewTool("eos_compute_"+kind+"_product_get",
 			mcp.WithDescription("Get details of a specific compute "+noun+" by id."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the "+noun+".")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the "+noun+".")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

@@ -137,7 +137,7 @@ func registerVMPushTool(s *server.MCPServer, client sdk.Client) {
 				"Provide content either as base64-encoded bytes (content_base64) or as a path on the MCP server's "+
 				"filesystem (local_path). The file content is streamed through a non-interactive exec session "+
 				"to a remote `cat > <remote_path>`. Maximum size: 1 MiB."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the virtual machine.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the virtual machine.")),
 			mcp.WithString("remote_path", mcp.Required(), mcp.Description("Destination path inside the VM (e.g. /etc/app/config.yaml).")),
 			mcp.WithString("content_base64", mcp.Description("Base64-encoded file content. Mutually exclusive with local_path.")),
 			mcp.WithString("local_path", mcp.Description("Path on the MCP server's filesystem to read from. Mutually exclusive with content_base64.")),

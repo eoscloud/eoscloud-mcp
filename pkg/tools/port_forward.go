@@ -46,7 +46,7 @@ func registerPortForwardGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_port_forward_get",
 			mcp.WithDescription("Get details of a specific port forwarding rule."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the port forwarding rule.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the port forwarding rule.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -64,9 +64,9 @@ func registerPortForwardCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_port_forward_create",
 			mcp.WithDescription("Create a new port forwarding rule."),
-			mcp.WithString("network_id", mcp.Required(), mcp.Description("Network ID.")),
+			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Network ID.")),
 			mcp.WithString("name", mcp.Description("Optional name. "+descNameRule)),
-			mcp.WithString("listener_id", mcp.Required(), mcp.Description(descListener)),
+			mcp.WithString("listener_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descListener)),
 			mcp.WithString("target", mcp.Required(), mcp.Description("Target IP address inside the network, or '@<vm-id>' to target a VM")),
 			mcp.WithString("protocol", mcp.Required(), mcp.Description("Protocol: 'tcp', 'udp' or 'any'.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
@@ -101,10 +101,10 @@ func registerPortForwardUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_port_forward_update",
 			mcp.WithDescription("Update a port forwarding rule's mutable fields."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the port forwarding rule.")),
-			mcp.WithString("network_id", mcp.Required(), mcp.Description("Network ID.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the port forwarding rule.")),
+			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Network ID.")),
 			mcp.WithString("name", mcp.Description("New name. "+descNameRule)),
-			mcp.WithString("listener_id", mcp.Required(), mcp.Description(descListener)),
+			mcp.WithString("listener_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descListener)),
 			mcp.WithString("protocol", mcp.Required(), mcp.Description("Protocol: 'tcp', 'udp' or 'any'.")),
 			mcp.WithString("target", mcp.Description("New target IP address, or '@<vm-id>' to target a VM")),
 			mcp.WithString("description", mcp.Description("New description.")),
@@ -140,10 +140,10 @@ func registerPortForwardPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_port_forward_patch",
 			mcp.WithDescription("Partially update a port forwarding rule (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the port forwarding rule.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the port forwarding rule.")),
 			mcp.WithString("name", mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("protocol", mcp.Description("Protocol: 'tcp', 'udp' or 'any'.")),
-			mcp.WithString("listener_id", mcp.Description(descListener)),
+			mcp.WithString("listener_id", mcp.Pattern(uuidPattern), mcp.Description(descListener)),
 			mcp.WithString("target", mcp.Description("New target IP address, or '@<vm-id>' to target a VM")),
 			mcp.WithString("description", mcp.Description("New description.")),
 			mcp.WithArray("source_ports", mcp.Description(descSourcePorts), mcp.WithStringItems()),
@@ -177,7 +177,7 @@ func registerPortForwardDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_port_forward_delete",
 			mcp.WithDescription("Delete a port forwarding rule."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the port forwarding rule to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the port forwarding rule to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

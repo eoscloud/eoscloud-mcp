@@ -44,7 +44,7 @@ func registerVMTemplateGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_template_get",
 			mcp.WithDescription("Get details of a specific VM template."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the template.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the template.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -62,7 +62,7 @@ func registerVMTemplateCreate(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_template_create",
 			mcp.WithDescription("Create a VM template from an existing virtual machine."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name for the template. "+descNameRule)),
-			mcp.WithString("vm_id", mcp.Required(), mcp.Description("ID of the source virtual machine.")),
+			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the source virtual machine.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -87,7 +87,7 @@ func registerVMTemplateUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_template_update",
 			mcp.WithDescription("Fully update a VM template (replaces name and description)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the template to update.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the template to update.")),
 			mcp.WithString("name", mcp.Required(), mcp.Description("New name for the template. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description for the template.")),
 		),
@@ -113,7 +113,7 @@ func registerVMTemplatePatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_template_patch",
 			mcp.WithDescription("Partially update a VM template (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the template to patch.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the template to patch.")),
 			mcp.WithString("name", mcp.Description("New name for the template. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description for the template.")),
 		),
@@ -139,7 +139,7 @@ func registerVMTemplateDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_template_delete",
 			mcp.WithDescription("Delete a VM template."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the template to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the template to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
