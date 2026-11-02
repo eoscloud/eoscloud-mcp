@@ -32,7 +32,7 @@ body="$(printf '{"tag_name":"%s","target_commitish":"%s","name":"%s","prerelease
 release_id="$(
   curl -fsS "${auth[@]}" -H 'Content-Type: application/json' --data "$body" \
     "${api}/repos/${GITHUB_REPOSITORY}/releases" |
-    grep -o '"id":[0-9]*' | head -1 | cut -d: -f2
+    grep -o -m 1 '"id":[0-9]*' | cut -d: -f2
 )"
 echo "release ${tag}: id ${release_id}"
 
