@@ -20,9 +20,11 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 # Previous index: the newest other release that has one.
+# No `| head`: under pipefail, head closing the pipe early kills gh with
+# SIGPIPE (exit 141). Take the first line in the shell instead.
 prev="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate \
-  --jq ".[] | select(.draft | not) | select(.tag_name != \"${tag}\") | select(any(.assets[]; .name == \"apt-main-binary-amd64-Packages\")) | .tag_name" |
-  head -n 1)"
+  --jq ".[] | select(.draft | not) | select(.tag_name != \"${tag}\") | select(any(.assets[]; .name == \"apt-main-binary-amd64-Packages\")) | .tag_name")"
+prev="${prev%%$'\n'*}"
 if [ -n "$prev" ]; then
   echo "previous index: ${prev}"
   gh release download "$prev" --repo "$GITHUB_REPOSITORY" --dir "$work/prev" \
