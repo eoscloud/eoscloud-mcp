@@ -1,3 +1,9 @@
+# [0.17.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.16.0...v0.17.0) - 2026-11-02
+
+### 🚀 Features
+
+- use stable *-products instead of deprecated products endpoint (#18) [_(654e3ad)_](https://github.com/eoscloud/eoscloud-mcp/commit/654e3ad2673b3001eb2929b7ff29d86fadeea441)
+
 # [0.16.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.15.2...v0.16.0) - 2026-10-30
 
 ### 🚀 Features
