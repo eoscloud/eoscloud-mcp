@@ -8,25 +8,25 @@ import (
 	"go.eoscloud.io/go-eoscloud/pkg/api"
 )
 
-// VMProductClient is the interface used by product.go VM product tool handlers.
+// VMProductClient is the interface used by product.go tool handlers for VM products.
 type VMProductClient interface {
 	List(ctx context.Context, filter url.Values) (*api.Page[model.VMProduct], error)
 	Get(ctx context.Context, id string, filter url.Values) (*model.VMProduct, error)
 }
 
-// VolumeProductClient is the interface used by product.go volume product tool handlers.
+// VolumeProductClient is the interface used by product.go tool handlers for volume products.
 type VolumeProductClient interface {
 	List(ctx context.Context, filter url.Values) (*api.Page[model.VolumeProduct], error)
 	Get(ctx context.Context, id string, filter url.Values) (*model.VolumeProduct, error)
 }
 
-// PublicIPProductClient is the interface used by product.go public IP product tool handlers.
+// PublicIPProductClient is the interface used by product.go tool handlers for public IP products.
 type PublicIPProductClient interface {
 	List(ctx context.Context, filter url.Values) (*api.Page[model.PublicIPProduct], error)
 	Get(ctx context.Context, id string, filter url.Values) (*model.PublicIPProduct, error)
 }
 
-// LoadBalancerProductClient is the interface used by product.go load balancer product tool handlers.
+// LoadBalancerProductClient is the interface used by product.go tool handlers for load balancer products.
 type LoadBalancerProductClient interface {
 	List(ctx context.Context, filter url.Values) (*api.Page[model.LoadBalancerProduct], error)
 	Get(ctx context.Context, id string, filter url.Values) (*model.LoadBalancerProduct, error)

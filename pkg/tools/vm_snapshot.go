@@ -45,7 +45,7 @@ func registerVMSnapshotGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_get",
 			mcp.WithDescription("Get details of a specific VM snapshot."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the snapshot.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the snapshot.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -62,8 +62,8 @@ func registerVMSnapshotCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_create",
 			mcp.WithDescription("Create a snapshot of a virtual machine."),
-			mcp.WithString("vm_id", mcp.Required(), mcp.Description("ID of the virtual machine to snapshot.")),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name for the snapshot.")),
+			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the virtual machine to snapshot.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name for the snapshot. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("Optional description for the snapshot.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -85,8 +85,8 @@ func registerVMSnapshotUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_update",
 			mcp.WithDescription("Fully update a VM snapshot (replaces name and description)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the snapshot to update.")),
-			mcp.WithString("name", mcp.Required(), mcp.Description("New name for the snapshot.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the snapshot to update.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("New name for the snapshot. "+descNameRule)),
 			mcp.WithString("description", mcp.Required(), mcp.Description("New description for the snapshot.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -108,8 +108,8 @@ func registerVMSnapshotPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_patch",
 			mcp.WithDescription("Partially update a VM snapshot (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the snapshot to patch.")),
-			mcp.WithString("name", mcp.Description("New name for the snapshot.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the snapshot to patch.")),
+			mcp.WithString("name", mcp.Description("New name for the snapshot. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description for the snapshot.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -131,7 +131,7 @@ func registerVMSnapshotRestore(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_restore",
 			mcp.WithDescription("Restore a virtual machine from a snapshot."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the snapshot to restore from.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the snapshot to restore from.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -148,7 +148,7 @@ func registerVMSnapshotDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_delete",
 			mcp.WithDescription("Delete a VM snapshot."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the snapshot to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the snapshot to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

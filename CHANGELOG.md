@@ -1,3 +1,27 @@
+# [0.16.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.15.2...v0.16.0) - 2026-10-30
+
+### 🚀 Features
+
+- declare ID parameters of compute and object storage tools as UUIDs (#17) [_(e45594b)_](https://github.com/eoscloud/eoscloud-mcp/commit/e45594b4b5b4866770f280c3551f3e1ac7e748b8)
+
+- _(compute)_ Move to new product endpoints (#14) [_(9a74042)_](https://github.com/eoscloud/eoscloud-mcp/commit/9a74042ca168804cbf352fc567422ce10307baae)
+
+### 🐛 Bug Fixes
+
+- make page and page_size work in list tools (#15) [_(87308dd)_](https://github.com/eoscloud/eoscloud-mcp/commit/87308dddde597fb0973ffcac472610489012ce31)
+
+- auth token claim extraction (#12) [_(6e85397)_](https://github.com/eoscloud/eoscloud-mcp/commit/6e8539708101a8943e380b11a51f9ad9456446c0)
+
+### 📚 Documentation
+
+- state API rules in the compute tool descriptions (#16) [_(a26cc1a)_](https://github.com/eoscloud/eoscloud-mcp/commit/a26cc1a1e8fe67892bbd74e1de9b7f677f1c3e31)
+
+# [0.15.2](https://github.com/eoscloud/eoscloud-mcp/compare/v0.15.1...v0.15.2) - 2026-10-23
+
+### 🐛 Bug Fixes
+
+- execute postinstall on macos only (#10) [_(7c37174)_](https://github.com/eoscloud/eoscloud-mcp/commit/7c37174bf3a9a5db9ad87fe32b758eaa2856da50)
+
 # [0.15.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.15.0...v0.15.1) - 2026-10-23
 
 ### 🐛 Bug Fixes

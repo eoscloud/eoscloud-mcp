@@ -122,7 +122,7 @@ func registerVMGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_get",
 			mcp.WithDescription("Get details of a specific virtual machine."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -138,16 +138,16 @@ func registerVMGet(s *server.MCPServer, client sdk.Client) {
 func registerVMCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_create",
-			mcp.WithDescription("Create a new virtual machine."),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the virtual machine.")),
-			mcp.WithString("block_id", mcp.Required(), mcp.Description("Block (availability zone) ID.")),
-			mcp.WithString("product_id", mcp.Required(), mcp.Description("VM product (instance type) ID, see eos_compute_vm_product_list.")),
-			mcp.WithString("network_id", mcp.Required(), mcp.Description("Network ID.")),
-			mcp.WithString("image_id", mcp.Description("VM image ID. Provide either image_id or template_id.")),
-			mcp.WithString("template_id", mcp.Description("VM template ID. Provide either image_id or template_id.")),
+			mcp.WithDescription("Create a new virtual machine. It powers on by itself once it is ready, so it needs no eos_compute_vm_power_on afterwards."),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the virtual machine. "+descVMNameRule)),
+			mcp.WithString("block_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Block (availability zone) ID.")),
+			mcp.WithString("product_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("VM product (instance type) ID. Use eos_compute_vm_product_list to discover available products.")),
+			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Network ID.")),
+			mcp.WithString("image_id", mcp.Pattern(uuidPattern), mcp.Description("VM image ID. Provide either image_id or template_id.")),
+			mcp.WithString("template_id", mcp.Pattern(uuidPattern), mcp.Description("VM template ID. Provide either image_id or template_id.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 			mcp.WithNumber("disk_size", mcp.Required(), mcp.Description("Root disk size in MB (e.g. 10000 for 10 GB).")),
-			mcp.WithString("user_data", mcp.Description("Optional cloud-init user data (raw cloud-config or script). Sent to the VM on first boot; base64-encoded automatically.")),
+			mcp.WithString("user_data", mcp.Description("Optional cloud-init user data (raw cloud-config or script). Sent to the VM on first boot; base64-encoded automatically. Only for images whose cloud_init is true in eos_compute_vm_image_list; a missing cloud_init field means false.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			vmReq := model.VMRequest{
@@ -174,7 +174,7 @@ func registerVMUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_update",
 			mcp.WithDescription("Update a virtual machine's mutable fields (description and network)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -195,7 +195,7 @@ func registerVMPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_patch",
 			mcp.WithDescription("Partially update a virtual machine (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -216,7 +216,7 @@ func registerVMDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_delete",
 			mcp.WithDescription("Delete a virtual machine."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the virtual machine to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the virtual machine to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -232,7 +232,7 @@ func registerVMPowerOn(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_power_on",
 			mcp.WithDescription("Power on a virtual machine."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 			mcp.WithNumber("timeout", mcp.Description(descTimeoutSeconds)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -253,7 +253,7 @@ func registerVMPowerOff(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_power_off",
 			mcp.WithDescription("Gracefully power off a virtual machine."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 			mcp.WithNumber("timeout", mcp.Description(descTimeoutSeconds)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -274,7 +274,7 @@ func registerVMForcePowerOff(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_force_power_off",
 			mcp.WithDescription("Forcefully power off a virtual machine (hard stop)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 			mcp.WithNumber("timeout", mcp.Description(descTimeoutSeconds)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -295,7 +295,7 @@ func registerVMReboot(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_reboot",
 			mcp.WithDescription("Reboot a virtual machine."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 			mcp.WithNumber("timeout", mcp.Description(descTimeoutSeconds)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -316,8 +316,8 @@ func registerVMUpscale(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_upscale",
 			mcp.WithDescription("Upscale a virtual machine to a larger product (instance type)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
-			mcp.WithString("product_id", mcp.Required(), mcp.Description("Target VM product (instance type) ID, see eos_compute_vm_product_list.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("product_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Target VM product (instance type) ID. Use eos_compute_vm_product_list to discover available products.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -337,8 +337,8 @@ func registerVMChangeNetwork(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_change_network",
 			mcp.WithDescription("Change the network a virtual machine resides in."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
-			mcp.WithString("network_id", mcp.Required(), mcp.Description("Target network ID.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Target network ID.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -358,8 +358,10 @@ func registerVMChangeNetwork(s *server.MCPServer, client sdk.Client) {
 func registerVMExec(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_exec",
-			mcp.WithDescription("Execute a command inside a virtual machine and return its output, followed by its exit code."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descVMID)),
+			mcp.WithDescription("Execute a command inside a virtual machine and return its output, followed by its exit code. "+
+				"The command runs without a shell: to use a pipe, &&, a redirect or a variable, pass it as bash -c '...'. "+
+				"The VM must be started and its agent_ready must be true; after a create, the agent needs a moment longer than the VM."),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMID)),
 			mcp.WithString("command", mcp.Required(), mcp.Description("Command to execute inside the VM.")),
 			mcp.WithString("environment", mcp.Description(`Optional environment variables as a JSON object, e.g. {"KEY":"value"}.`)),
 		),

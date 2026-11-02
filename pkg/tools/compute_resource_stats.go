@@ -18,7 +18,7 @@ func registerComputeResourceStatsTools(s *server.MCPServer, client sdk.Client) {
 			mcp.WithString("resource", mcp.Required(), mcp.Description(
 				"Resource type. One of: "+supportedStatsResources+".",
 			)),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the resource instance.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the resource instance.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			resource := mcp.ParseString(req, "resource", "")

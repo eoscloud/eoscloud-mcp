@@ -35,7 +35,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_get",
 			mcp.WithDescription("Get details of a specific ACL."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -51,8 +51,8 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_create",
 			mcp.WithDescription("Create a new ACL."),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the ACL.")),
-			mcp.WithString("block_id", mcp.Required(), mcp.Description("Block (availability zone) ID.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the ACL. "+descNameRule)),
+			mcp.WithString("block_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Block (availability zone) ID.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -73,7 +73,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_patch",
 			mcp.WithDescription("Update an ACL's description."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL.")),
 			mcp.WithString("description", mcp.Required(), mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -94,7 +94,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_delete",
 			mcp.WithDescription("Delete an ACL."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the ACL to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

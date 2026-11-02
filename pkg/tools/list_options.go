@@ -15,8 +15,9 @@ import (
 func withListOptions() []mcp.ToolOption {
 	return []mcp.ToolOption{
 		mcp.WithString("filter",
-			mcp.Description("Server-side filter as comma-separated key=value pairs (e.g. \"name=foo,status=running\"). "+
-				"Each key becomes a query parameter; supported keys depend on the resource."),
+			mcp.Description("Server-side filter as comma-separated key=value pairs (e.g. \"name=web-1,status=ready\"). "+
+				"Each key becomes a query parameter. Values match exactly; for a part of a name use name__contains=web. "+
+				"Supported keys depend on the resource, and a key the resource does not support is ignored, so check that the result is filtered."),
 		),
 		mcp.WithNumber("page",
 			mcp.Description("1-based page number (default: server default, typically 1)."),
@@ -60,10 +61,10 @@ func parseListValues(req mcp.CallToolRequest) url.Values {
 		applyFilterValues(v, filter)
 	}
 	if page := mcp.ParseInt(req, "page", 0); page > 0 {
-		v.Set("page", strconv.Itoa(page))
+		v.Set("_page", strconv.Itoa(page))
 	}
 	if pageSize := mcp.ParseInt(req, "page_size", 0); pageSize > 0 {
-		v.Set("page_size", strconv.Itoa(pageSize))
+		v.Set("_page_size", strconv.Itoa(pageSize))
 	}
 	return v
 }

@@ -11,34 +11,35 @@ import (
 	"go.eoscloud.io/go-eoscloud/pkg/api"
 )
 
-// productClient is the List/Get shape shared by all typed compute product clients.
+// productClient is the list/get surface shared by all compute *-products clients.
 type productClient[T any] interface {
 	List(ctx context.Context, filter url.Values) (*api.Page[T], error)
 	Get(ctx context.Context, id string, filter url.Values) (*T, error)
 }
 
 func registerProductTools(s *server.MCPServer, client sdk.Client) {
-	registerProductKindTools(s, "vm", "VM", " (instance types / VM sizes)",
+	registerComputeProductTools(s, "vm", "VM product (instance type / VM size)",
 		func() productClient[model.VMProduct] { return client.VMProduct() })
-	registerProductKindTools(s, "volume", "volume", " (storage types / IOPS limits)",
+	registerComputeProductTools(s, "volume", "volume product (storage type / IOPS tier)",
 		func() productClient[model.VolumeProduct] { return client.VolumeProduct() })
-	registerProductKindTools(s, "public_ip", "public IP", " (IP families)",
+	registerComputeProductTools(s, "public_ip", "public IP product",
 		func() productClient[model.PublicIPProduct] { return client.PublicIPProduct() })
-	registerProductKindTools(s, "load_balancer", "load balancer", "",
+	registerComputeProductTools(s, "load_balancer", "load balancer product",
 		func() productClient[model.LoadBalancerProduct] { return client.LoadBalancerProduct() })
 }
 
-// registerProductKindTools registers the list and get tools for one compute product kind.
-func registerProductKindTools[T any](s *server.MCPServer, kind, label, hint string, get func() productClient[T]) {
-	// List products
+// registerComputeProductTools registers eos_compute_<kind>_product_list and
+// eos_compute_<kind>_product_get. products is resolved lazily so registration
+// never dereferences client.
+func registerComputeProductTools[T any](s *server.MCPServer, kind, noun string, products func() productClient[T]) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_"+kind+"_product_list",
 			append([]mcp.ToolOption{
-				mcp.WithDescription("List all available compute " + label + " products" + hint + "."),
+				mcp.WithDescription("List all available compute products of kind: " + noun + "."),
 			}, withListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := get().List(ctx, parseListValues(req))
+			page, err := products().List(ctx, parseListValues(req))
 			if err != nil {
 				return errResult(err)
 			}
@@ -50,15 +51,14 @@ func registerProductKindTools[T any](s *server.MCPServer, kind, label, hint stri
 		},
 	)
 
-	// Get product by id
 	s.AddTool(
 		mcp.NewTool("eos_compute_"+kind+"_product_get",
-			mcp.WithDescription("Get details of a specific compute "+label+" product by id."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the "+label+" product.")),
+			mcp.WithDescription("Get details of a specific compute "+noun+" by id."),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the "+noun+".")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
-			product, err := get().Get(ctx, id, url.Values{})
+			product, err := products().Get(ctx, id, url.Values{})
 			if err != nil {
 				return errResult(err)
 			}

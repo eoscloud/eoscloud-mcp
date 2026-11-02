@@ -44,7 +44,7 @@ func registerNetworkGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_get",
 			mcp.WithDescription("Get details of a specific network."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the network.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -61,12 +61,12 @@ func registerNetworkCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_create",
 			mcp.WithDescription("Create a new network."),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the network.")),
-			mcp.WithString("block_id", mcp.Required(), mcp.Description("Block (availability zone) ID.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the network. "+descNameRule)),
+			mcp.WithString("block_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Block (availability zone) ID.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 			mcp.WithString("v4_prefix", mcp.Description("IPv4 CIDR prefix (e.g. 10.0.0.0/24).")),
 			mcp.WithString("v6_prefix", mcp.Description("IPv6 CIDR prefix.")),
-			mcp.WithArray("acl_ids", mcp.Description("ACL IDs to associate with the network."), mcp.WithStringItems()),
+			mcp.WithArray("acl_ids", mcp.Description("ACL IDs to associate with the network."), mcp.WithStringItems(mcp.Pattern(uuidPattern))),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			netReq := model.NetworkRequest{
@@ -94,9 +94,9 @@ func registerNetworkUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_update",
 			mcp.WithDescription("Update a network's mutable fields."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the network.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network.")),
 			mcp.WithString("description", mcp.Description("New description.")),
-			mcp.WithArray("acl_ids", mcp.Description("ACL IDs to associate with the network."), mcp.WithStringItems()),
+			mcp.WithArray("acl_ids", mcp.Description(descNetworkACLIDs), mcp.WithStringItems(mcp.Pattern(uuidPattern))),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -117,9 +117,9 @@ func registerNetworkPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_patch",
 			mcp.WithDescription("Partially update a network (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the network.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network.")),
 			mcp.WithString("description", mcp.Description("New description.")),
-			mcp.WithArray("acl_ids", mcp.Description("ACL IDs to associate with the network."), mcp.WithStringItems()),
+			mcp.WithArray("acl_ids", mcp.Description(descNetworkACLIDs), mcp.WithStringItems(mcp.Pattern(uuidPattern))),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -140,7 +140,7 @@ func registerNetworkDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_delete",
 			mcp.WithDescription("Delete a network."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the network to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -151,3 +151,5 @@ func registerNetworkDelete(s *server.MCPServer, client sdk.Client) {
 		},
 	)
 }
+
+const descNetworkACLIDs = "ACL IDs of the network. Replaces the whole list, which must still contain the network's default ACL."

@@ -12,27 +12,27 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 
 ### Compute
 
-| Resource                        | Operations |
-|---------------------------------|---|
-| **Blocks** (availability zones) | list |
+| Resource                         | Operations |
+|----------------------------------|---|
+| **Blocks** (availability zones)  | list |
 | **VM Products** (instance types) | list, get |
-| **Volume Products**             | list, get |
-| **Public IP Products**          | list, get |
-| **Load Balancer Products**      | list, get |
-| **VM Images**                   | list |
-| **Networks**                    | list, get, create, update, patch, delete |
-| **Peering Groups**              | list, get, create, update, patch, delete, add network, remove network |
-| **ACLs**                        | list, get, create, patch, delete |
-| **ACL Rules**                   | list, get, create, patch, delete |
-| **Public IPs**                  | list, get, create, delete, attach to VM, detach from VM |
-| **Port Forwarding**             | list, get, create, update, patch, delete |
-| **Virtual Machines**            | list, get, create, update, patch, delete, power-on, power-off, force-power-off, reboot, upscale, exec, push |
-| **Volumes**                     | list, get, create, update, patch, delete, attach to VM, detach from VM |
-| **VM Snapshots**                | list, get, create, restore, delete |
-| **VM Templates**                | list, get, create, delete |
-| **VM Groups**                   | list, get, create, update, patch, delete |
-| **Load Balancers**              | list, get, create, update, patch, delete |
-| **Actions**                     | list available server-side actions for any compute resource |
+| **Volume Products**              | list, get |
+| **Public IP Products**           | list, get |
+| **Load Balancer Products**       | list, get |
+| **VM Images**                    | list |
+| **Networks**                     | list, get, create, update, patch, delete |
+| **Peering Groups**               | list, get, create, update, patch, delete, add network, remove network |
+| **ACLs**                         | list, get, create, patch, delete |
+| **ACL Rules**                    | list, get, create, patch, delete |
+| **Public IPs**                   | list, get, create, delete, attach to VM, detach from VM |
+| **Port Forwarding**              | list, get, create, update, patch, delete |
+| **Virtual Machines**             | list, get, create, update, patch, delete, power-on, power-off, force-power-off, reboot, upscale, exec, push |
+| **Volumes**                      | list, get, create, update, patch, delete, attach to VM, detach from VM |
+| **VM Snapshots**                 | list, get, create, restore, delete |
+| **VM Templates**                 | list, get, create, delete |
+| **VM Groups**                    | list, get, create, update, patch, delete |
+| **Load Balancers**               | list, get, create, update, patch, delete |
+| **Actions**                      | list available server-side actions for any compute resource |
 
 ### Object storage
 
@@ -56,7 +56,7 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 
 Every `*_list` tool accepts these optional parameters:
 
-- `filter` — server-side filter as comma-separated `key=value` pairs (e.g. `name=foo,status=running`).
+- `filter` — server-side filter as comma-separated `key=value` pairs (e.g. `name=web-1,status=ready`). Values match exactly; use `name__contains=web` for a part of a name. A key the resource does not support is ignored.
 - `page`, `page_size` — pagination.
 - `fields` — client-side projection: comma-separated list of top-level keys to keep on each result item, to reduce response size.
 

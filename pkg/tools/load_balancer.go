@@ -47,7 +47,7 @@ func registerLoadBalancerGet(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_load_balancer_get",
 			mcp.WithDescription("Get details of a specific load balancer."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descLoadBalancerID)),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descLoadBalancerID)),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")
@@ -64,12 +64,12 @@ func registerLoadBalancerCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_load_balancer_create",
 			mcp.WithDescription("Create a new load balancer."),
-			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the load balancer.")),
+			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the load balancer. "+descNameRule)),
 			mcp.WithString("protocol", mcp.Required(), mcp.Description("Protocol: 'tcp' or 'udp'.")),
 			mcp.WithArray("source_ports", mcp.Required(), mcp.Description("Source port list."), mcp.WithStringItems()),
 			mcp.WithArray("destination_ports", mcp.Description("Destination port list."), mcp.WithStringItems()),
-			mcp.WithString("district_id", mcp.Required(), mcp.Description("ID of the district (availability zone) the load balancer belongs to.")),
-			mcp.WithString("target_group_id", mcp.Required(), mcp.Description("ID of the target group the load balancer forwards to.")),
+			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the district (availability zone) the load balancer belongs to.")),
+			mcp.WithString("target_group_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the target group the load balancer forwards to.")),
 			mcp.WithNumber("ip_family", mcp.Required(), mcp.Description("IP family: 4 for IPv4, 6 for IPv6.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
@@ -97,8 +97,8 @@ func registerLoadBalancerUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_load_balancer_update",
 			mcp.WithDescription("Update a load balancer's mutable fields."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descLoadBalancerID)),
-			mcp.WithString("name", mcp.Required(), mcp.Description("New name.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descLoadBalancerID)),
+			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("protocol", mcp.Required(), mcp.Description("Protocol: 'tcp' or 'udp'.")),
 			mcp.WithArray("source_ports", mcp.Required(), mcp.Description("Source port list."), mcp.WithStringItems()),
 			mcp.WithArray("destination_ports", mcp.Description("Destination port list."), mcp.WithStringItems()),
@@ -126,8 +126,8 @@ func registerLoadBalancerPatch(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_load_balancer_patch",
 			mcp.WithDescription("Partially update a load balancer (only provided fields are changed)."),
-			mcp.WithString("id", mcp.Required(), mcp.Description(descLoadBalancerID)),
-			mcp.WithString("name", mcp.Description("New name.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descLoadBalancerID)),
+			mcp.WithString("name", mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("protocol", mcp.Description("Protocol: 'tcp' or 'udp'.")),
 			mcp.WithArray("source_ports", mcp.Description("Source port list."), mcp.WithStringItems()),
 			mcp.WithArray("destination_ports", mcp.Description("Destination port list."), mcp.WithStringItems()),
@@ -155,7 +155,7 @@ func registerLoadBalancerDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_load_balancer_delete",
 			mcp.WithDescription("Delete a load balancer."),
-			mcp.WithString("id", mcp.Required(), mcp.Description("ID of the load balancer to delete.")),
+			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the load balancer to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

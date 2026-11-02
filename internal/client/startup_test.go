@@ -235,7 +235,7 @@ func TestRunStartupDeviceFlow(t *testing.T) {
 
 		// Minimal unsigned JWT so SaveDeviceToken can marshal without complaint.
 		fakeJWT := "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9." +
-			base64.RawURLEncoding.EncodeToString([]byte(`{"sub":"startup-user","realm":"r","organization":"o","exp":9999999999}`)) +
+			base64.RawURLEncoding.EncodeToString([]byte(`{"sub":"startup-user","eos":{"realm":"r","org":"o"},"exp":9999999999}`)) +
 			".fakesig"
 
 		fake := newStartupOAuthFake(t, fakeJWT)

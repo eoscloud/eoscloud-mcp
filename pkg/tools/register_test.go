@@ -15,7 +15,7 @@ import (
 var expectedTools = []string{
 	// block
 	"eos_compute_block_list",
-	// product
+	// products
 	"eos_compute_vm_product_list",
 	"eos_compute_volume_product_list",
 	"eos_compute_public_ip_product_list",

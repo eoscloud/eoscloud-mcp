@@ -94,9 +94,11 @@ func TestEOSLoginComplete(t *testing.T) {
 	t.Run("Success", func(t *testing.T) {
 		// Pin the access token so we can assert its exact value post-login.
 		pinnedJWT := makeAuthJWT(t, map[string]any{
-			"sub":          "test-user",
-			"realm":        "test-realm",
-			"organization": "test-org",
+			"sub": "test-user",
+			"eos": map[string]any{
+				"realm": "test-realm",
+				"org":   "test-org",
+			},
 		})
 		s, _ := setupDevFlowTest(t, withFakeAccessToken(pinnedJWT))
 
@@ -140,8 +142,10 @@ func TestEOSLoginComplete(t *testing.T) {
 		// From the handler's perspective DeviceAccessToken still returns success
 		// in a single call (after ~2 seconds of internal polling).
 		pinnedJWT := makeAuthJWT(t, map[string]any{
-			"sub":   "retry-user",
-			"realm": "test-realm",
+			"sub": "retry-user",
+			"eos": map[string]any{
+				"realm": "test-realm",
+			},
 		})
 		s, _ := setupDevFlowTest(t, withRetries(2), withFakeAccessToken(pinnedJWT))
 

@@ -102,7 +102,9 @@ homebrew_casks:
     hooks:
       post:
         install_steps: |
-          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/eoscloud-mcp"]
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/eoscloud-mcp"]
+          end
 
     url:
       template: "https://github.com/eoscloud/eoscloud-mcp/releases/download/{{ .Tag }}/{{ .ArtifactName }}"
