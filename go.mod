@@ -4,6 +4,7 @@ go 1.27
 
 toolchain go1.27.3
 
+replace go.eoscloud.io/go-eoscloud => ../go-eoscloud
 require (
 	github.com/mark3labs/mcp-go v1.3.0
 	github.com/spf13/viper v1.21.0

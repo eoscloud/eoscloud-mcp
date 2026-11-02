@@ -16,7 +16,10 @@ var expectedTools = []string{
 	// block
 	"eos_compute_block_list",
 	// product
-	"eos_compute_product_list",
+	"eos_compute_vm_product_list",
+	"eos_compute_volume_product_list",
+	"eos_compute_public_ip_product_list",
+	"eos_compute_load_balancer_product_list",
 	// vm image
 	"eos_compute_vm_image_list",
 	// network

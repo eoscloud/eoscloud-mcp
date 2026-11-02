@@ -15,7 +15,10 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 | Resource                        | Operations |
 |---------------------------------|---|
 | **Blocks** (availability zones) | list |
-| **Products** (instance types)   | list |
+| **VM Products** (instance types) | list, get |
+| **Volume Products**             | list, get |
+| **Public IP Products**          | list, get |
+| **Load Balancer Products**      | list, get |
 | **VM Images**                   | list |
 | **Networks**                    | list, get, create, update, patch, delete |
 | **Peering Groups**              | list, get, create, update, patch, delete, add network, remove network |
