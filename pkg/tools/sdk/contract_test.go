@@ -20,7 +20,7 @@ import (
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/volume"
 	"go.eoscloud.io/go-eoscloud/eoscloud/object_storage/bucket"
 	"go.eoscloud.io/go-eoscloud/eoscloud/object_storage/district"
-	osproduct "go.eoscloud.io/go-eoscloud/eoscloud/object_storage/product"
+	osproduct "go.eoscloud.io/go-eoscloud/eoscloud/object_storage/product/bucket"
 	osuser "go.eoscloud.io/go-eoscloud/eoscloud/object_storage/user"
 )
 
