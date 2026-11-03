@@ -35,7 +35,7 @@ type Client interface {
 	OSUser() OSUserClient
 	OSBucket() OSBucketClient
 	OSDistrict() OSDistrictClient
-	OSProduct() OSProductClient
+	OSBucketProduct() OSBucketProductClient
 
 	// Top-level object storage method (not on a sub-client)
 	ObjectStorageRealmStats(ctx context.Context) (*commonmodel.Statistics, error)

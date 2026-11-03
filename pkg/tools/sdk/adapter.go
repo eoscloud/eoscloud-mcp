@@ -47,7 +47,9 @@ func (a *clientAdapter) LoadBalancerProduct() LoadBalancerProductClient {
 func (a *clientAdapter) OSUser() OSUserClient         { return a.c.ObjectStorage.User }
 func (a *clientAdapter) OSBucket() OSBucketClient     { return a.c.ObjectStorage.Bucket }
 func (a *clientAdapter) OSDistrict() OSDistrictClient { return a.c.ObjectStorage.District }
-func (a *clientAdapter) OSProduct() OSProductClient   { return a.c.ObjectStorage.BucketProduct }
+func (a *clientAdapter) OSBucketProduct() OSBucketProductClient {
+	return a.c.ObjectStorage.BucketProduct
+}
 
 func (a *clientAdapter) ObjectStorageRealmStats(ctx context.Context) (*commonmodel.Statistics, error) {
 	return a.c.ObjectStorage.Stats(ctx)

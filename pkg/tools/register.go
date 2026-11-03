@@ -35,7 +35,7 @@ func RegisterAll(s *server.MCPServer, client sdk.Client, opts ...Option) {
 	registerObjectStorageUserTools(s, client)
 	registerObjectStorageBucketTools(s, client)
 	registerObjectStorageDistrictTools(s, client)
-	registerObjectStorageProductTools(s, client)
+	registerObjectStorageBucketProductTools(s, client)
 	registerVMGroupTools(s, client)
 	registerLoadBalancerTools(s, client)
 	registerPeeringGroupTools(s, client)

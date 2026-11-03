@@ -20,7 +20,7 @@ import (
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/volume"
 	"go.eoscloud.io/go-eoscloud/eoscloud/object_storage/bucket"
 	"go.eoscloud.io/go-eoscloud/eoscloud/object_storage/district"
-	osproduct "go.eoscloud.io/go-eoscloud/eoscloud/object_storage/product/bucket"
+	osbucketproduct "go.eoscloud.io/go-eoscloud/eoscloud/object_storage/product/bucket"
 	osuser "go.eoscloud.io/go-eoscloud/eoscloud/object_storage/user"
 )
 
@@ -53,7 +53,7 @@ var _ VMImageClient = (image.APIClient)(nil)
 var _ OSUserClient = (osuser.APIClient)(nil)
 var _ OSBucketClient = (bucket.APIClient)(nil)
 var _ OSDistrictClient = (district.APIClient)(nil)
-var _ OSProductClient = (osproduct.APIClient)(nil)
+var _ OSBucketProductClient = (osbucketproduct.APIClient)(nil)
 
 // Top-level Client aggregator (also covers ObjectStorageRealmStats transitively).
 var _ Client = (*clientAdapter)(nil)
