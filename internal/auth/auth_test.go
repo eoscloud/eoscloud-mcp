@@ -423,14 +423,9 @@ func TestDeviceToken_GarbageReturnsError(t *testing.T) {
 	assert.Contains(t, err.Error(), "failed to parse cached token")
 }
 
-func TestClientCredentialsToken_RoundTrip(t *testing.T) {
+func TestDeleteClientCredentialsToken(t *testing.T) {
 	useKeyringMock(t)
 	cfg := Config{TokenStoreDir: t.TempDir()}
-
-	// Fresh mock store: no token.
-	tok, err := LoadClientCredentialsToken(cfg)
-	require.NoError(t, err, "LoadClientCredentialsToken on empty store")
-	assert.Nil(t, tok, "LoadClientCredentialsToken on empty store: expected nil")
 
 	// Store a token directly so we can verify deletion.
 	store := ClientCredentialsTokenStore(cfg)
@@ -439,29 +434,12 @@ func TestClientCredentialsToken_RoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, store.Set(auth.DefaultClientCredentialsFlowTokenKey, string(data)))
 
-	// Verify it is there.
-	got, err := LoadClientCredentialsToken(cfg)
-	require.NoError(t, err, "LoadClientCredentialsToken after store")
-	require.NotNil(t, got)
-	assert.Equal(t, sample.AccessToken, got.AccessToken)
-
 	// Delete it and verify it is gone.
 	require.NoError(t, DeleteClientCredentialsToken(cfg), "DeleteClientCredentialsToken")
-	tok, err = LoadClientCredentialsToken(cfg)
-	require.NoError(t, err, "LoadClientCredentialsToken after delete")
-	assert.Nil(t, tok, "LoadClientCredentialsToken after delete: expected nil")
-}
-
-func TestClientCredentialsToken_GarbageReturnsError(t *testing.T) {
-	useKeyringMock(t)
-	cfg := Config{TokenStoreDir: t.TempDir()}
-
-	store := ClientCredentialsTokenStore(cfg)
-	require.NoError(t, store.Set(auth.DefaultClientCredentialsFlowTokenKey, "not-valid-json{{{"))
-
-	_, err := LoadClientCredentialsToken(cfg)
-	require.Error(t, err, "LoadClientCredentialsToken with garbage: expected error")
-	assert.Contains(t, err.Error(), "failed to parse cached token")
+	got, err := store.Get(auth.DefaultClientCredentialsFlowTokenKey)
+	if err == nil {
+		assert.Empty(t, got, "client-credentials token after delete")
+	}
 }
 
 // ---- makeJWT self-test ----

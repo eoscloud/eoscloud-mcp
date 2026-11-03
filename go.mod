@@ -9,7 +9,7 @@ require (
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
 	github.com/zalando/go-keyring v0.2.8
-	go.eoscloud.io/go-eoscloud v0.3.1
+	go.eoscloud.io/go-eoscloud v0.3.2
 	go.uber.org/mock v0.6.0
 	golang.org/x/oauth2 v0.37.0
 )

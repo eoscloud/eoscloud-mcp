@@ -123,6 +123,8 @@ The MCP server follows the [XDG Base Directory Specification](https://specificat
 
 `$XDG_CONFIG_HOME` defaults to `~/.config` and `$XDG_CONFIG_DIRS` to `/etc/xdg`.
 
+Only device-flow tokens are cached. Client-credentials tokens are kept in memory and requested again when they expire. The token file must be a regular file (not a symlink) owned by you with mode `0600`, in a directory that is not group- or world-writable; otherwise the server refuses to use it.
+
 The server keeps its own config file so it can be configured independently of `eosctl`, but falls back to reading `eosctl`'s so existing CLI users work out of the box. The configuration file is resolved in this order, first match winning:
 
 1. `$XDG_CONFIG_HOME/eoscloud-mcp/config.yaml`
@@ -157,10 +159,10 @@ If the target already exists the legacy path is left untouched and a warning nam
 | Config key | Environment variable | Default | Description |
 |---|---|---|---|
 | `basedomain` | `EOS_BASE_DOMAIN` | `eoscloud.io` | eos cloud domain. The service base URL is derived as `https://{service}.<basedomain>`. |
-| `servicebaseurl` | `EOS_SERVICE_BASE_URL` | derived from `basedomain` | Full service base URL pattern (advanced override). |
+| `servicebaseurl` | `EOS_SERVICE_BASE_URL` | derived from `basedomain` | Full service base URL pattern (advanced override). Must use `https`; `http` is accepted only for loopback hosts (`localhost`, `127.0.0.0/8`, `::1`). |
 | `clientid` | `EOS_CLIENT_ID` | built-in device-flow client | OAuth2 client ID. |
 | `clientsecret` | `EOS_CLIENT_SECRET` | unset | Set this together with a non-default `clientid` to use the client-credentials flow. |
-| `tokenstore` | `EOS_TOKEN_STORE_DIR` | `$XDG_CONFIG_HOME/eosctl/tokens` | File fallback when the system keyring is unavailable. |
+| `tokenstore` | `EOS_TOKEN_STORE_DIR` | `$XDG_CONFIG_HOME/eosctl/tokens` | File fallback when the system keyring is unavailable. Required when neither `$HOME` nor `$XDG_CONFIG_HOME` is set. |
 
 The deprecated `EOSCTL_*` spellings of these variables are still honoured, with a warning, when the `EOS_*` name is unset — `eosctl` accepts them too, so one shell environment configures both tools.
 

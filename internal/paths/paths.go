@@ -105,8 +105,9 @@ func TokenStoreDir() (string, error) {
 
 // DefaultTokenStoreDir resolves the token store location, deferring to the
 // library default only when the XDG base directories are unavailable — $HOME
-// and $XDG_CONFIG_HOME both unset, as in some containers and CI runners —
-// where auth.DefaultTokenStoreDir falls back to a temporary directory.
+// and $XDG_CONFIG_HOME both unset, as in some containers and CI runners. The
+// library has no fallback location either: it returns an empty path, and the
+// file token store then fails with auth.ErrNoTokenDir unless tokenstore is set.
 func DefaultTokenStoreDir() string {
 	dir, err := TokenStoreDir()
 	if err != nil {

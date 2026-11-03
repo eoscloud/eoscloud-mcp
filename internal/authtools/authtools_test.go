@@ -259,50 +259,6 @@ func TestHandleWhoAmI(t *testing.T) {
 		assert.Equal(t, "custom-client-id", out.ClientID)
 	})
 
-	t.Run("ClientCredentials_WithToken", func(t *testing.T) {
-		resetViperAuth(t)
-		useKeyringMockAuth(t)
-
-		tmpDir := t.TempDir()
-		viper.Set("tokenstore", tmpDir)
-		viper.Set("clientid", "custom-client-id")
-		viper.Set("clientsecret", "super-secret")
-
-		cfg := mcpauth.ResolveConfig()
-
-		// Seed a client-credentials token with realm/org claims.
-		payload := map[string]any{
-			"sub": "svc-account",
-			"eos": map[string]any{
-				"realm": "cc-realm",
-				"org":   "cc-org",
-			},
-		}
-		ccTok := &oauth2.Token{
-			AccessToken: makeAuthJWT(t, payload),
-			TokenType:   "Bearer",
-		}
-		ccData, err := json.Marshal(ccTok)
-		require.NoError(t, err)
-		store := mcpauth.ClientCredentialsTokenStore(cfg)
-		require.NoError(t, store.Set("eosctl-client-credentials", string(ccData)))
-
-		s := newTestServer(t, noOpClient(t))
-		res, callErr := callTool(t, s, "eos_whoami", nil)
-		text := assertResultText(t, res, callErr)
-
-		var out struct {
-			AuthFlow string `json:"auth_flow"`
-			ClientID string `json:"client_id"`
-			Realm    string `json:"realm"`
-			Org      string `json:"org"`
-		}
-		assertResultJSON(t, text, &out)
-		assert.Equal(t, "client-credentials", out.AuthFlow)
-		assert.Equal(t, "custom-client-id", out.ClientID)
-		assert.Equal(t, "cc-realm", out.Realm)
-		assert.Equal(t, "cc-org", out.Org)
-	})
 }
 
 // ---- eos_logout handler ----
