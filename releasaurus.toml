@@ -1,3 +1,8 @@
+# Before 1.0, breaking changes bump the minor version (0.17.1 -> 0.18.0),
+# not the major version.
+[defaults.versioning]
+breaking_always_increment_major = false
+
 [[package]]
 tag_prefix = "v"
 release_type = "generic"
