@@ -12,7 +12,9 @@ import (
 
 // RegisterAll registers the eos cloud MCP tools on s. Every handler calls the
 // eos cloud API through client, with the identity client was built with.
-// RegisterAll reads no global configuration. opts are accepted for backwards
+// RegisterAll reads no global configuration except the opt-in
+// EOS_MCP_ALLOW_LOCAL_FILES environment variable, read once at registration by
+// eos_compute_vm_push to enable its local_path input. opts are accepted for backwards
 // compatibility and have no effect.
 func RegisterAll(s *server.MCPServer, client sdk.Client, opts ...Option) {
 	registerBlockTools(s, client)
