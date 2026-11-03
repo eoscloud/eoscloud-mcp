@@ -47,7 +47,7 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 
 | Tool | Purpose |
 |---|---|
-| `eos_login_start` | Begin a device-flow login; returns a verification URL and user code. Accepts an optional `domain` to redirect to a non-default eos cloud instance. |
+| `eos_login_start` | Begin a device-flow login; returns a verification URL and user code. The eos cloud instance is not selectable here: set the domain in the configuration before starting the server (see [Pointing at a non-default instance](#pointing-at-a-non-default-instance)). |
 | `eos_login_complete` | Complete the device-flow login started by `eos_login_start` and persist the token. |
 | `eos_logout` | Clear locally stored tokens. |
 | `eos_whoami` | Show information about the currently authenticated identity. |
@@ -164,13 +164,53 @@ If the target already exists the legacy path is left untouched and a warning nam
 
 The deprecated `EOSCTL_*` spellings of these variables are still honoured, with a warning, when the `EOS_*` name is unset — `eosctl` accepts them too, so one shell environment configures both tools.
 
+`eos_login_start` takes no `domain` parameter: the domain is fixed by configuration, so a model cannot redirect the login to another host.
+
+### Security settings
+
+| Environment variable | Default | Description |
+|---|---|---|
+| `EOS_MCP_READ_ONLY` | unset | `1`, `true` or `yes` removes every tool that is not read-only. The local auth tools stay. |
+| `EOS_MCP_ENABLED_TOOLS` | unset | Comma-separated tool names or globs (e.g. `eos_compute_vm_*`). When set, only matching tools are exposed. |
+| `EOS_MCP_DISABLED_TOOLS` | unset | Comma-separated tool names or globs to remove. Applied after `EOS_MCP_ENABLED_TOOLS`. |
+| `EOS_MCP_MAX_RESPONSE_BYTES` | `262144` | Cap on the text of a tool result; longer output is truncated with a note. |
+| `EOS_MCP_ALLOW_LOCAL_FILES` | unset | Directory that `eos_compute_vm_push` may read `local_path` files from. See below. |
+
+See [Security: destructive tools and prompt injection](#security-destructive-tools-and-prompt-injection).
+
 ### Pointing at a non-default instance
 
-To use a different eos cloud installation (e.g. a staging environment), set the base domain via any of:
+To use a different eos cloud installation (e.g. a staging environment), set the base domain, before the server starts, via either of:
 
-- `eos_login_start` with `domain: "staging.example.com"` — switches the session and persists the choice on successful login.
 - `EOS_BASE_DOMAIN=staging.example.com` env var before starting the server.
 - `basedomain: staging.example.com` in `$XDG_CONFIG_HOME/eoscloud-mcp/config.yaml`.
+
+## Security: destructive tools and prompt injection
+
+The server acts with your credentials, and a model drives it. Treat every tool call as something that may be wrong or manipulated.
+
+**Tool annotations.** Every tool carries the MCP annotations `readOnlyHint`, `destructiveHint` and `idempotentHint`, from one explicit classification in the source (a test fails when a tool is not classified). Clients can use them to decide which calls need confirmation.
+
+**Read-only mode.** Set `EOS_MCP_READ_ONLY=1` to expose only read-only tools (list, get, stats, search, ...). The local authentication tools (`eos_login_start`, `eos_login_complete`, `eos_whoami`, `eos_logout`) stay available. This is the recommended setting when you only need to inspect resources. Otherwise, make your MCP client ask for confirmation on every non-read-only tool call.
+
+**Selecting tools.** `EOS_MCP_ENABLED_TOOLS` keeps only the listed tools, `EOS_MCP_DISABLED_TOOLS` removes tools, both as comma-separated names or `path.Match` globs, for example `EOS_MCP_DISABLED_TOOLS="eos_compute_vm_exec,eos_compute_vm_push,eos_*_delete"`. The number of removed tools is logged to stderr at startup.
+
+**Destructive and privileged tools.** These are annotated `destructiveHint=true`:
+
+- every `*_delete`, `*_patch` and `*_update` tool (patch and update overwrite existing settings);
+- `eos_compute_vm_exec` and `eos_compute_vm_push`: run commands in, and write files to, a virtual machine;
+- `eos_compute_vm_power_off`, `eos_compute_vm_force_power_off`, `eos_compute_vm_reboot`, `eos_compute_vm_change_network`, `eos_compute_vm_snapshot_restore`;
+- `eos_compute_public_ip_detach`, `eos_compute_volume_detach`, `eos_compute_vm_group_remove_member`, `eos_compute_peering_group_remove_member`;
+- `eos_object_storage_user_reset` (rotates keys), `eos_object_storage_bucket_recover_policy`;
+- `eos_realm_suspend`, `eos_logout`.
+
+Creating tools are annotated as mutating but not destructive. Some are privileged all the same, so confirm them too: `eos_client_credential_create` (issues credentials), `eos_member_create` and `eos_invitation_create` (grant access), `eos_compute_acl_rule_create` and `eos_compute_port_forward_create` (open network access), `eos_compute_vm_create` and `eos_compute_vm_upscale` (cost money).
+
+**Local files.** `eos_compute_vm_push` reads a `local_path` only when `EOS_MCP_ALLOW_LOCAL_FILES=<directory>` is set; it is off by default. Paths are confined to that directory, with symlinks resolved. Without it, pass `content`.
+
+**Prompt injection.** Tool output contains data from the eos cloud API, such as resource names, descriptions, audit log entries and VM command output. Anyone who can write such a field, or the output of a command, can put text in it that tries to instruct the model. The server does not wrap or alter this data, so JSON stays parseable. Do not let a model with write tools process data you do not trust without confirmation, and prefer read-only mode for that.
+
+**Response size.** Tool results are capped at 256 KiB (`EOS_MCP_MAX_RESPONSE_BYTES` to change). Longer output is truncated with a note that says to narrow the request with `filter`, `fields`, `page` and `page_size`.
 
 ## Using the tools as a Go library
 
@@ -192,7 +232,9 @@ tools.RegisterAll(s, sdk.Wrap(eosClient))
 - The authentication tools (`eos_login_*`, `eos_logout`, `eos_whoami`) are not
   part of the package; only the `eoscloud-mcp` binary registers them.
 - To expose a subset of tools, use `server.WithToolFilter` or
-  `(*server.MCPServer).DeleteTools`.
+  `(*server.MCPServer).DeleteTools`. Annotations, the read-only mode and the
+  `EOS_MCP_*` tool filters are applied by the binary only; a library user sets
+  them on their own. `toolutil.SetMaxResponseBytes` sets the response cap.
 
 ## Usage with Claude
 
