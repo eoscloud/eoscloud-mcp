@@ -169,6 +169,9 @@ type Claims struct {
 
 // ExtractClaims parses the JWT payload (without verifying the signature) and
 // returns the fields relevant for display.
+//
+// The result is display-only (e.g. eos_whoami). The signature is NOT verified,
+// so the claims must never be used for authorization decisions.
 func ExtractClaims(accessToken string) (*Claims, error) {
 	parts := strings.Split(accessToken, ".")
 	if len(parts) != 3 {
