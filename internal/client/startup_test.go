@@ -267,3 +267,39 @@ func TestRunStartupDeviceFlow(t *testing.T) {
 		assert.Equal(t, fakeJWT, tok.AccessToken)
 	})
 }
+
+func TestIsAllowedLoginURL(t *testing.T) {
+	t.Parallel()
+
+	cfg := mcpauth.Config{AuthBaseURL: "https://auth.eoscloud.io", BaseDomain: "eoscloud.io"}
+	tests := []struct {
+		url  string
+		want bool
+	}{
+		{"https://auth.eoscloud.io/device?code=1", true},
+		{"https://other.eoscloud.io/x", true},
+		{"https://AUTH.EOSCLOUD.IO/x", true},
+		{"http://auth.eoscloud.io/x", false},
+		{"https://evil.example.com/x", false},
+		{"https://eoscloud.io.evil.com/x", false},
+		{"https://evileoscloud.io/x", false},
+		{"https://auth.eoscloud.io@evil.com/x", false},
+		{"file:///etc/passwd", false},
+		{"calc.exe", false},
+		{"", false},
+		{"://bad", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.url, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tt.want, isAllowedLoginURL(tt.url, cfg))
+		})
+	}
+
+	t.Run("AuthHostOnly", func(t *testing.T) {
+		t.Parallel()
+		c := mcpauth.Config{AuthBaseURL: "https://login.custom.test"}
+		assert.True(t, isAllowedLoginURL("https://login.custom.test/x", c))
+		assert.False(t, isAllowedLoginURL("https://other.custom.test/x", c))
+	})
+}
