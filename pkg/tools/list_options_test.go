@@ -113,10 +113,26 @@ func TestParseListValues(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := parseListValues(newReq(tt.args))
+			got, err := parseListValues(newReq(tt.args))
+			require.NoError(t, err)
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestParseListValuesRejectsInvalidKeys(t *testing.T) {
+	for _, filter := range []string{"_page_size=100000", "a=1,_page=2", ".x=1", "a b=1", "a&b=1", "a%26b=1"} {
+		t.Run(filter, func(t *testing.T) {
+			_, err := parseListValues(newReq(map[string]any{"filter": filter}))
+			require.Error(t, err)
+		})
+	}
+}
+
+func TestParseListValuesCapsPageSize(t *testing.T) {
+	got, err := parseListValues(newReq(map[string]any{"page_size": float64(100000)}))
+	require.NoError(t, err)
+	assert.Equal(t, "1000", got.Get("_page_size"))
 }
 
 // ---- projectFields ----

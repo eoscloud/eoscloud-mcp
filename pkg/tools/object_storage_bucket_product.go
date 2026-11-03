@@ -18,7 +18,11 @@ func registerObjectStorageBucketProductTools(s *server.MCPServer, client sdk.Cli
 			}, withListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.OSBucketProduct().List(ctx, parseListValues(req))
+			listValues, err := parseListValues(req)
+			if err != nil {
+				return errResult(err)
+			}
+			page, err := client.OSBucketProduct().List(ctx, listValues)
 			if err != nil {
 				return errResult(err)
 			}

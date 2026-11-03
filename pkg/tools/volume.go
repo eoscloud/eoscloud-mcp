@@ -34,7 +34,11 @@ func registerVolumeList(s *server.MCPServer, client sdk.Client) {
 			}, withListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.Volume().List(ctx, parseListValues(req))
+			listValues, err := parseListValues(req)
+			if err != nil {
+				return errResult(err)
+			}
+			page, err := client.Volume().List(ctx, listValues)
 			if err != nil {
 				return errResult(err)
 			}

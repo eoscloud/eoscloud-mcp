@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools/toolutil"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/model"
 )
 
@@ -16,7 +17,7 @@ func jsonResult(v any) (*mcp.CallToolResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal result: %w", err)
 	}
-	return mcp.NewToolResultText(string(b)), nil
+	return mcp.NewToolResultText(toolutil.LimitText(string(b))), nil
 }
 
 // errResult returns an error tool result from an error value.

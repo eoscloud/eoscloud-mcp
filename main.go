@@ -13,6 +13,7 @@ import (
 	eosclient "go.eoscloud.io/eoscloud-mcp/internal/client"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools/toolutil"
 )
 
 const serverName = "eoscloud-mcp"
@@ -72,6 +73,7 @@ func main() {
 		server.WithToolCapabilities(true),
 	)
 	registerTools(s, sdk.Wrap(eosClient))
+	toolutil.SetMaxResponseBytes(toolutil.MaxResponseBytesFromEnv())
 
 	// Start the MCP stdio server using the saved real stdout.
 	stdioServer := server.NewStdioServer(s)

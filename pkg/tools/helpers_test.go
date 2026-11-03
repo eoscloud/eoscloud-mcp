@@ -3,11 +3,13 @@ package tools
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools/toolutil"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/model"
 )
 
@@ -190,4 +192,13 @@ func TestParsePortForwardTarget(t *testing.T) {
 	if got := parsePortForwardTarget("@vm-1"); got.PortForwardTarget != model.NewPortForwardTargetVM("vm-1") {
 		t.Errorf("vm target = %#v", got.PortForwardTarget)
 	}
+}
+
+func TestJSONResultTruncatesLargeOutput(t *testing.T) {
+	toolutil.SetMaxResponseBytes(100)
+	t.Cleanup(func() { toolutil.SetMaxResponseBytes(0) })
+
+	res, err := jsonResult(map[string]string{"k": strings.Repeat("x", 1000)})
+	require.NoError(t, err)
+	assert.Contains(t, res.Content[0].(mcp.TextContent).Text, "output truncated")
 }

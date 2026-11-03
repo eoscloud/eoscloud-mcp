@@ -12,6 +12,7 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools/toolutil"
 	"go.eoscloud.io/go-eoscloud/eoscloud/compute/model"
 )
 
@@ -105,7 +106,11 @@ func registerVMList(s *server.MCPServer, client sdk.Client) {
 			}, withListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.VM().List(ctx, parseListValues(req))
+			listValues, err := parseListValues(req)
+			if err != nil {
+				return errResult(err)
+			}
+			page, err := client.VM().List(ctx, listValues)
 			if err != nil {
 				return errResult(err)
 			}
@@ -396,8 +401,8 @@ func registerVMExec(s *server.MCPServer, client sdk.Client) {
 			}
 			_ = stream.Close()
 
-			out := stream.stdout.String()
-			errOut := stream.stderr.String()
+			out := toolutil.LimitText(stream.stdout.String())
+			errOut := toolutil.LimitText(stream.stderr.String())
 			if errOut != "" {
 				out += "\n[stderr]\n" + errOut
 			}
