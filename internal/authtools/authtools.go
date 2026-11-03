@@ -10,29 +10,15 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"regexp"
 	"sync"
 	"time"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
-	"github.com/spf13/viper"
 	mcpauth "go.eoscloud.io/eoscloud-mcp/internal/auth"
 	"go.eoscloud.io/eoscloud-mcp/internal/client"
 	"golang.org/x/oauth2"
 )
-
-// domainRegex matches valid domain names (copied from CLI utils.go).
-var domainRegex = regexp.MustCompile(
-	`^(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$`,
-)
-
-func isValidDomain(domain string) bool {
-	if len(domain) > 253 {
-		return false
-	}
-	return domainRegex.MatchString(domain)
-}
 
 // deviceSession holds the DeviceAuthResponse stashed between login_start and login_complete.
 type deviceSession struct {
@@ -87,13 +73,10 @@ func popSession(id string) (*deviceSession, bool) {
 func Register(s *server.MCPServer) {
 	s.AddTool(
 		mcp.NewTool("eos_login_start",
-			mcp.WithDescription("Start the eos cloud device-flow login. Returns a verification URL and user code. "+
+			mcp.WithDescription("Start the eos cloud device-flow login against the configured eos cloud domain. "+
+				"Returns a verification URL and user code. "+
 				"The user must open the URL and enter the code to authorise this session. "+
 				"After the user has authorised, call eos_login_complete with the returned session_id."),
-			mcp.WithString("domain",
-				mcp.Description("Optional eos cloud domain (e.g. eoscloud.io or staging.example.com). "+
-					"If provided, overrides the configured basedomain for this session."),
-			),
 		),
 		handleLoginStart,
 	)
@@ -128,14 +111,7 @@ func Register(s *server.MCPServer) {
 	)
 }
 
-func handleLoginStart(_ context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	if domain := mcp.ParseString(req, "domain", ""); domain != "" {
-		if !isValidDomain(domain) {
-			return errResult(fmt.Errorf("invalid domain %q: must be a valid domain name (e.g. eoscloud.io)", domain))
-		}
-		viper.Set("basedomain", domain)
-	}
-
+func handleLoginStart(_ context.Context, _ mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	cfg := mcpauth.ResolveConfig()
 
 	if mcpauth.IsClientCredentials(cfg) {
