@@ -1,3 +1,11 @@
+# [0.17.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.17.0...v0.17.1) - 2026-11-03
+
+### 🐛 Bug Fixes
+
+- Remove deprecated product endpoints (#22) [_(ac09d39)_](https://github.com/eoscloud/eoscloud-mcp/commit/ac09d39ffc1e4621c0a370a7c88cab4ee0725a52)
+
+- avoid SIGPIPE in release scripts (#20) [_(dcb8ccd)_](https://github.com/eoscloud/eoscloud-mcp/commit/dcb8ccd370c361430f679adef12dff3ebe05c71e)
+
 # [0.17.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.16.0...v0.17.0) - 2026-11-02
 
 ### 🚀 Features
