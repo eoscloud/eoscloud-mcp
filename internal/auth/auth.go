@@ -140,22 +140,10 @@ func DeleteDeviceToken(cfg Config) error {
 	return DeviceTokenStore(cfg).Delete(auth.DefaultDeviceFlowTokenKey)
 }
 
-// DeleteClientCredentialsToken removes the client-credentials token from the store.
+// DeleteClientCredentialsToken removes a client-credentials token left in the
+// store by earlier releases. Current releases keep these tokens in memory only.
 func DeleteClientCredentialsToken(cfg Config) error {
 	return ClientCredentialsTokenStore(cfg).Delete(auth.DefaultClientCredentialsFlowTokenKey)
-}
-
-// LoadClientCredentialsToken loads the cached client-credentials token, if any.
-func LoadClientCredentialsToken(cfg Config) (*oauth2.Token, error) {
-	stored, err := ClientCredentialsTokenStore(cfg).Get(auth.DefaultClientCredentialsFlowTokenKey)
-	if err != nil || stored == "" {
-		return nil, nil //nolint:nilnil
-	}
-	var token oauth2.Token
-	if err := json.Unmarshal([]byte(stored), &token); err != nil {
-		return nil, fmt.Errorf("failed to parse cached token: %w", err)
-	}
-	return &token, nil
 }
 
 // Claims holds the parsed fields we extract from a JWT access token.

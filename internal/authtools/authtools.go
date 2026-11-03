@@ -263,24 +263,16 @@ func handleWhoAmI(_ context.Context, _ mcp.CallToolRequest) (*mcp.CallToolResult
 	cfg := mcpauth.ResolveConfig()
 
 	if mcpauth.IsClientCredentials(cfg) {
+		// Client-credentials tokens are held in memory by the eos cloud client
+		// and never stored, so there are no claims to show here.
 		type result struct {
 			AuthFlow string `json:"auth_flow"`
 			ClientID string `json:"client_id"`
-			Realm    string `json:"realm,omitempty"`
-			Org      string `json:"org,omitempty"`
 		}
-		r := result{
+		return jsonResult(result{
 			AuthFlow: "client-credentials",
 			ClientID: cfg.ClientID,
-		}
-		// Best-effort: derive realm/org from the cached token, if any.
-		if token, err := mcpauth.LoadClientCredentialsToken(cfg); err == nil && token != nil {
-			if claims, err := mcpauth.ExtractClaims(token.AccessToken); err == nil {
-				r.Realm = claims.Realm
-				r.Org = claims.Org
-			}
-		}
-		return jsonResult(r)
+		})
 	}
 
 	token, err := mcpauth.LoadDeviceToken(cfg)
