@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -32,9 +33,18 @@ func withListOptions() []mcp.ToolOption {
 	}
 }
 
+// maxPageSize is the largest page_size a list tool will request.
+const maxPageSize = 1000
+
+// filterKeyPattern restricts filter keys to plain field/lookup names. A leading
+// underscore is rejected so callers cannot set control parameters such as
+// _page_size through the filter.
+var filterKeyPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.]*$`)
+
 // applyFilterValues parses a comma-separated "key=value" filter string and adds
-// each pair to v. Malformed or empty parts are silently ignored.
-func applyFilterValues(v url.Values, filter string) {
+// each pair to v. Malformed or empty parts are silently ignored; keys that are
+// not plain field names are rejected with an error.
+func applyFilterValues(v url.Values, filter string) error {
 	for _, part := range strings.Split(filter, ",") {
 		part = strings.TrimSpace(part)
 		if part == "" {
@@ -46,27 +56,35 @@ func applyFilterValues(v url.Values, filter string) {
 		}
 		k := strings.TrimSpace(part[:eq])
 		val := strings.TrimSpace(part[eq+1:])
-		if k != "" {
-			v.Add(k, val)
+		if k == "" {
+			continue
 		}
+		if !filterKeyPattern.MatchString(k) {
+			return fmt.Errorf("invalid filter key %q: keys may contain only letters, digits, '_' and '.', and must not start with '_'", k)
+		}
+		v.Add(k, val)
 	}
+	return nil
 }
 
 // parseListValues extracts filter/page/page_size from the request into url.Values
-// suitable for passing to the SDK's List method.
-func parseListValues(req mcp.CallToolRequest) url.Values {
+// suitable for passing to the SDK's List method. It returns an error when the
+// filter contains an invalid key. page_size is capped at maxPageSize.
+func parseListValues(req mcp.CallToolRequest) (url.Values, error) {
 	v := url.Values{}
 
 	if filter := mcp.ParseString(req, "filter", ""); filter != "" {
-		applyFilterValues(v, filter)
+		if err := applyFilterValues(v, filter); err != nil {
+			return nil, err
+		}
 	}
 	if page := mcp.ParseInt(req, "page", 0); page > 0 {
 		v.Set("_page", strconv.Itoa(page))
 	}
 	if pageSize := mcp.ParseInt(req, "page_size", 0); pageSize > 0 {
-		v.Set("_page_size", strconv.Itoa(pageSize))
+		v.Set("_page_size", strconv.Itoa(min(pageSize, maxPageSize)))
 	}
-	return v
+	return v, nil
 }
 
 // filterObjectFields removes all keys from obj that are not present in keep.

@@ -11,8 +11,10 @@ import (
 	"github.com/mark3labs/mcp-go/server"
 	"go.eoscloud.io/eoscloud-mcp/internal/authtools"
 	eosclient "go.eoscloud.io/eoscloud-mcp/internal/client"
+	"go.eoscloud.io/eoscloud-mcp/internal/toolpolicy"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools"
 	"go.eoscloud.io/eoscloud-mcp/pkg/tools/sdk"
+	"go.eoscloud.io/eoscloud-mcp/pkg/tools/toolutil"
 )
 
 const serverName = "eoscloud-mcp"
@@ -72,6 +74,11 @@ func main() {
 		server.WithToolCapabilities(true),
 	)
 	registerTools(s, sdk.Wrap(eosClient))
+	toolutil.SetMaxResponseBytes(toolutil.MaxResponseBytesFromEnv())
+	if err := toolpolicy.Apply(s, toolpolicy.ConfigFromEnv()); err != nil {
+		fmt.Fprintf(os.Stderr, "eoscloud-mcp: %v\n", err)
+		os.Exit(1)
+	}
 
 	// Start the MCP stdio server using the saved real stdout.
 	stdioServer := server.NewStdioServer(s)

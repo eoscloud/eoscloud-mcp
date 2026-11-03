@@ -4,7 +4,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"strings"
 	"testing"
 	"time"
 
@@ -52,37 +51,6 @@ func noOpClient(t *testing.T) *mocks.MockClient {
 	t.Helper()
 	ctrl := gomock.NewController(t)
 	return mocks.NewMockClient(ctrl)
-}
-
-// ---- isValidDomain ----
-
-func TestIsValidDomain(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		input string
-		want  bool
-	}{
-		// Valid domains
-		{"eoscloud.io", true},
-		{"staging.example.com", true},
-		{"sub.domain.co.uk", true},
-		{"my-host.example.org", true},
-		{"a1b2.example.io", true},
-		// Invalid domains
-		{"", false},
-		{"nodot", false},
-		{"trailing.dot.", false},
-		{"-startwithdash.example.com", false},
-		{strings.Repeat("a", 254), false}, // exceeds 253 chars
-	}
-
-	for _, tt := range tests {
-		t.Run(fmt.Sprintf("domain=%q", tt.input), func(t *testing.T) {
-			t.Parallel()
-			assert.Equal(t, tt.want, isValidDomain(tt.input))
-		})
-	}
 }
 
 // ---- generateSessionID ----

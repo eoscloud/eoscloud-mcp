@@ -25,7 +25,11 @@ func registerInvitationList(s *server.MCPServer, client sdk.Client) {
 			}, toolutil.WithListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.Invitation().List(ctx, toolutil.ParseListValues(req))
+			listValues, err := toolutil.ParseListValues(req)
+			if err != nil {
+				return toolutil.ErrResult(err)
+			}
+			page, err := client.Invitation().List(ctx, listValues)
 			if err != nil {
 				return toolutil.ErrResult(err)
 			}

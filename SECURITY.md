@@ -37,7 +37,13 @@ or resource exhaustion caused by tool input or API responses.
 
 Prompt injection through data returned by the API is in scope only where
 the server itself acts on it; the behavior of the MCP client and the model
-is out of scope.
+is out of scope. The server's controls against it are the tool annotations,
+`EOS_MCP_READ_ONLY`, `EOS_MCP_ENABLED_TOOLS`, `EOS_MCP_DISABLED_TOOLS`, the
+response size cap `EOS_MCP_MAX_RESPONSE_BYTES`, and the local file allow-list
+`EOS_MCP_ALLOW_LOCAL_FILES`. A model calling a destructive tool because API
+data told it to is expected unless the client confirms calls or read-only mode
+is on; see "Security: destructive tools and prompt injection" in the README.
+Tool output is API data and is not sanitized.
 
 Out of scope:
 

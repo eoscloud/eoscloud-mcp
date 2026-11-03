@@ -39,7 +39,11 @@ func registerComputeProductTools[T any](s *server.MCPServer, kind, noun string, 
 			}, withListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := products().List(ctx, parseListValues(req))
+			listValues, err := parseListValues(req)
+			if err != nil {
+				return errResult(err)
+			}
+			page, err := products().List(ctx, listValues)
 			if err != nil {
 				return errResult(err)
 			}

@@ -221,7 +221,7 @@ func TestResolvePushReader(t *testing.T) {
 		data := []byte("hello world")
 		encoded := base64.StdEncoding.EncodeToString(data)
 
-		r, cleanup, toolErr := resolvePushReader(encoded, "")
+		r, cleanup, toolErr := resolvePushReader(encoded, "", "")
 		require.Nil(t, toolErr, "expected no tool error")
 		require.NotNil(t, r)
 		require.NotNil(t, cleanup)
@@ -238,7 +238,7 @@ func TestResolvePushReader(t *testing.T) {
 		content := []byte("file content here")
 		require.NoError(t, os.WriteFile(fpath, content, 0600))
 
-		r, cleanup, toolErr := resolvePushReader("", fpath)
+		r, cleanup, toolErr := resolvePushReader("", fpath, dir)
 		require.Nil(t, toolErr, "expected no tool error")
 		require.NotNil(t, r)
 		require.NotNil(t, cleanup)
@@ -255,7 +255,7 @@ func TestResolvePushReader(t *testing.T) {
 		require.NoError(t, os.WriteFile(fpath, []byte("x"), 0600))
 		encoded := base64.StdEncoding.EncodeToString([]byte("x"))
 
-		r, cleanup, toolErr := resolvePushReader(encoded, fpath)
+		r, cleanup, toolErr := resolvePushReader(encoded, fpath, dir)
 		assert.Nil(t, r)
 		assert.Nil(t, cleanup)
 		require.NotNil(t, toolErr)
@@ -267,7 +267,7 @@ func TestResolvePushReader(t *testing.T) {
 	})
 
 	t.Run("error_neither_set", func(t *testing.T) {
-		r, cleanup, toolErr := resolvePushReader("", "")
+		r, cleanup, toolErr := resolvePushReader("", "", "")
 		assert.Nil(t, r)
 		assert.Nil(t, cleanup)
 		require.NotNil(t, toolErr)
@@ -275,7 +275,7 @@ func TestResolvePushReader(t *testing.T) {
 	})
 
 	t.Run("error_malformed_base64", func(t *testing.T) {
-		r, cleanup, toolErr := resolvePushReader("not!valid!base64!!!", "")
+		r, cleanup, toolErr := resolvePushReader("not!valid!base64!!!", "", "")
 		assert.Nil(t, r)
 		assert.Nil(t, cleanup)
 		require.NotNil(t, toolErr)
@@ -285,7 +285,7 @@ func TestResolvePushReader(t *testing.T) {
 	t.Run("error_local_path_is_directory", func(t *testing.T) {
 		dir := t.TempDir()
 
-		r, cleanup, toolErr := resolvePushReader("", dir)
+		r, cleanup, toolErr := resolvePushReader("", dir, dir)
 		assert.Nil(t, r)
 		assert.Nil(t, cleanup)
 		require.NotNil(t, toolErr)
@@ -299,7 +299,70 @@ func TestResolvePushReader(t *testing.T) {
 		big := make([]byte, maxPushBytes+1)
 		require.NoError(t, os.WriteFile(fpath, big, 0600))
 
-		r, cleanup, toolErr := resolvePushReader("", fpath)
+		r, cleanup, toolErr := resolvePushReader("", fpath, dir)
+		assert.Nil(t, r)
+		assert.Nil(t, cleanup)
+		require.NotNil(t, toolErr)
+		assert.True(t, toolErr.IsError)
+	})
+
+	t.Run("local_path_disabled_by_default", func(t *testing.T) {
+		dir := t.TempDir()
+		fpath := filepath.Join(dir, "f.txt")
+		require.NoError(t, os.WriteFile(fpath, []byte("x"), 0600))
+
+		r, cleanup, toolErr := resolvePushReader("", fpath, "")
+		assert.Nil(t, r)
+		assert.Nil(t, cleanup)
+		require.NotNil(t, toolErr)
+		assert.True(t, toolErr.IsError)
+		tc, ok := toolErr.Content[0].(mcp.TextContent)
+		require.True(t, ok)
+		assert.Contains(t, tc.Text, "EOS_MCP_ALLOW_LOCAL_FILES")
+	})
+
+	t.Run("local_path_relative_inside_base", func(t *testing.T) {
+		dir := t.TempDir()
+		require.NoError(t, os.WriteFile(filepath.Join(dir, "rel.txt"), []byte("rel"), 0600))
+
+		r, cleanup, toolErr := resolvePushReader("", "rel.txt", dir)
+		require.Nil(t, toolErr)
+		defer cleanup()
+		got, err := io.ReadAll(r)
+		require.NoError(t, err)
+		assert.Equal(t, []byte("rel"), got)
+	})
+
+	t.Run("local_path_escape_rejected", func(t *testing.T) {
+		parent := t.TempDir()
+		base := filepath.Join(parent, "base")
+		require.NoError(t, os.Mkdir(base, 0700))
+		secret := filepath.Join(parent, "secret.txt")
+		require.NoError(t, os.WriteFile(secret, []byte("secret"), 0600))
+
+		for name, p := range map[string]string{
+			"dotdot":   "../secret.txt",
+			"absolute": secret,
+		} {
+			t.Run(name, func(t *testing.T) {
+				r, cleanup, toolErr := resolvePushReader("", p, base)
+				assert.Nil(t, r)
+				assert.Nil(t, cleanup)
+				require.NotNil(t, toolErr)
+				assert.True(t, toolErr.IsError)
+			})
+		}
+	})
+
+	t.Run("local_path_symlink_escape_rejected", func(t *testing.T) {
+		parent := t.TempDir()
+		base := filepath.Join(parent, "base")
+		require.NoError(t, os.Mkdir(base, 0700))
+		secret := filepath.Join(parent, "secret.txt")
+		require.NoError(t, os.WriteFile(secret, []byte("secret"), 0600))
+		require.NoError(t, os.Symlink(secret, filepath.Join(base, "link.txt")))
+
+		r, cleanup, toolErr := resolvePushReader("", "link.txt", base)
 		assert.Nil(t, r)
 		assert.Nil(t, cleanup)
 		require.NotNil(t, toolErr)
@@ -311,7 +374,7 @@ func TestResolvePushReader(t *testing.T) {
 		big := make([]byte, maxPushBytes+1)
 		encoded := base64.StdEncoding.EncodeToString(big)
 
-		r, cleanup, toolErr := resolvePushReader(encoded, "")
+		r, cleanup, toolErr := resolvePushReader(encoded, "", "")
 		assert.Nil(t, r)
 		assert.Nil(t, cleanup)
 		require.NotNil(t, toolErr)
@@ -319,7 +382,7 @@ func TestResolvePushReader(t *testing.T) {
 	})
 
 	t.Run("error_local_path_not_found", func(t *testing.T) {
-		r, cleanup, toolErr := resolvePushReader("", "/nonexistent/path/file.txt")
+		r, cleanup, toolErr := resolvePushReader("", "/nonexistent/path/file.txt", t.TempDir())
 		assert.Nil(t, r)
 		assert.Nil(t, cleanup)
 		require.NotNil(t, toolErr)
@@ -596,6 +659,7 @@ func TestVMPushHandler(t *testing.T) {
 		fpath := filepath.Join(dir, "push.txt")
 		fileContent := []byte("local file content")
 		require.NoError(t, os.WriteFile(fpath, fileContent, 0600))
+		t.Setenv("EOS_MCP_ALLOW_LOCAL_FILES", dir)
 
 		readCh := make(chan error, 1)
 		writeCh := make(chan error, 1)
@@ -617,6 +681,21 @@ func TestVMPushHandler(t *testing.T) {
 			"local_path":  fpath,
 		})
 		assertResultText(t, res, err)
+	})
+
+	t.Run("LocalPath_DisabledByDefault", func(t *testing.T) {
+		ctrl := gomock.NewController(t)
+		client := mocks.NewMockClient(ctrl)
+		client.EXPECT().VM().Return(mocks.NewMockVMClient(ctrl)).AnyTimes()
+		t.Setenv("EOS_MCP_ALLOW_LOCAL_FILES", "")
+
+		s := newTestServer(t, client)
+		res, err := callTool(t, s, "eos_compute_vm_push", map[string]any{
+			"id":          "vm-lp",
+			"remote_path": "/tmp/push.txt",
+			"local_path":  filepath.Join(t.TempDir(), "x"),
+		})
+		assertResultError(t, res, err, "EOS_MCP_ALLOW_LOCAL_FILES")
 	})
 
 	t.Run("ResolveError_NeitherSource", func(t *testing.T) {

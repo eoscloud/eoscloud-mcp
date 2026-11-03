@@ -234,7 +234,7 @@ func TestExtractClaims(t *testing.T) {
 			},
 			"exp": float64(now.Unix()),
 			"iat": float64(iat.Unix()),
-			"iss": "https://auth.eoscloud.home/",
+			"iss": "https://auth.example.com/",
 			"jti": "7c2e9a41-d3b6-4f85-9e07-a8f1c5d26b93",
 			"nbf": float64(iat.Unix()),
 			"scp": []any{

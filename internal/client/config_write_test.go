@@ -72,7 +72,26 @@ func TestWriteConfigWithoutDefaults(t *testing.T) {
 		assert.FileExists(t, ourConfigPath(t))
 	})
 
-	// The file can hold an OAuth2 client secret, so it must not be left at
+	// The client secret must never be persisted, even when set via env.
+	t.Run("never_persists_clientsecret", func(t *testing.T) {
+		resetViper(t)
+		isolateConfig(t)
+		t.Setenv(EnvNameClientSecret, "env-s3cr3t")
+
+		SetupConfig()
+		viper.Set("clientsecret", "s3cr3t")
+		viper.Set("realm", "some-realm")
+
+		require.NoError(t, WriteConfigWithoutDefaults())
+
+		data, err := os.ReadFile(ourConfigPath(t))
+		require.NoError(t, err)
+		assert.NotContains(t, string(data), "s3cr3t")
+		assert.NotContains(t, string(data), "clientsecret")
+		assert.Contains(t, string(data), "some-realm")
+	})
+
+	// The file is user-private, so it must not be left at
 	// viper's default 0644.
 	t.Run("written_file_is_private", func(t *testing.T) {
 		if runtime.GOOS == "windows" {
@@ -83,7 +102,7 @@ func TestWriteConfigWithoutDefaults(t *testing.T) {
 		isolateConfig(t)
 
 		SetupConfig()
-		viper.Set("clientsecret", "s3cr3t")
+		viper.Set("realm", "some-realm")
 
 		require.NoError(t, WriteConfigWithoutDefaults())
 

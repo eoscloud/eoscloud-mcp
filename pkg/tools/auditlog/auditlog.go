@@ -31,7 +31,11 @@ func registerAuditlogList(s *server.MCPServer, client sdk.Client) {
 			}, toolutil.WithListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.Auditlog().List(ctx, toolutil.ParseListValues(req))
+			listValues, err := toolutil.ParseListValues(req)
+			if err != nil {
+				return toolutil.ErrResult(err)
+			}
+			page, err := client.Auditlog().List(ctx, listValues)
 			if err != nil {
 				return toolutil.ErrResult(err)
 			}
@@ -69,7 +73,11 @@ func registerAuditlogIdentityList(s *server.MCPServer, client sdk.Client) {
 			}, toolutil.WithListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.AuditlogIdentity().List(ctx, toolutil.ParseListValues(req))
+			listValues, err := toolutil.ParseListValues(req)
+			if err != nil {
+				return toolutil.ErrResult(err)
+			}
+			page, err := client.AuditlogIdentity().List(ctx, listValues)
 			if err != nil {
 				return toolutil.ErrResult(err)
 			}
@@ -90,7 +98,11 @@ func registerAuditlogServiceList(s *server.MCPServer, client sdk.Client) {
 			}, toolutil.WithListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.AuditlogService().List(ctx, toolutil.ParseListValues(req))
+			listValues, err := toolutil.ParseListValues(req)
+			if err != nil {
+				return toolutil.ErrResult(err)
+			}
+			page, err := client.AuditlogService().List(ctx, listValues)
 			if err != nil {
 				return toolutil.ErrResult(err)
 			}
@@ -112,7 +124,11 @@ func registerAuditlogResourceKindList(s *server.MCPServer, client sdk.Client) {
 			}, toolutil.WithListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.AuditlogResourceKind().List(ctx, toolutil.ParseListValues(req))
+			listValues, err := toolutil.ParseListValues(req)
+			if err != nil {
+				return toolutil.ErrResult(err)
+			}
+			page, err := client.AuditlogResourceKind().List(ctx, listValues)
 			if err != nil {
 				return toolutil.ErrResult(err)
 			}
@@ -134,7 +150,11 @@ func registerAuditlogResourceList(s *server.MCPServer, client sdk.Client) {
 			}, toolutil.WithListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.AuditlogResource().List(ctx, toolutil.ParseListValues(req))
+			listValues, err := toolutil.ParseListValues(req)
+			if err != nil {
+				return toolutil.ErrResult(err)
+			}
+			page, err := client.AuditlogResource().List(ctx, listValues)
 			if err != nil {
 				return toolutil.ErrResult(err)
 			}
@@ -156,7 +176,11 @@ func registerAuditlogActionTypeList(s *server.MCPServer, client sdk.Client) {
 			}, toolutil.WithListOptions()...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			page, err := client.AuditlogActionType().List(ctx, toolutil.ParseListValues(req))
+			listValues, err := toolutil.ParseListValues(req)
+			if err != nil {
+				return toolutil.ErrResult(err)
+			}
+			page, err := client.AuditlogActionType().List(ctx, listValues)
 			if err != nil {
 				return toolutil.ErrResult(err)
 			}

@@ -10,6 +10,11 @@ import (
 	"go.eoscloud.io/eoscloud-mcp/internal/paths"
 )
 
+// secretKeys are never persisted to config.yaml, even when set via env or flags.
+var secretKeys = map[string]bool{
+	ViperKeyClientSecret: true,
+}
+
 // WriteConfigWithoutDefaults writes the current viper configuration to the
 // server's own config file, omitting any keys whose values match their
 // defaults. When nothing non-default is left the file is removed instead, so
@@ -35,7 +40,7 @@ func WriteConfigWithoutDefaults() error {
 
 	filtered := viper.New()
 	for k, v := range viper.AllSettings() {
-		if v == nil || v == "" || defaults[k] == v {
+		if secretKeys[k] || v == nil || v == "" || defaults[k] == v {
 			continue
 		}
 		filtered.Set(k, v)
@@ -58,6 +63,6 @@ func WriteConfigWithoutDefaults() error {
 		return err
 	}
 
-	// viper writes 0644; the file can hold an OAuth2 client secret.
+	// viper writes 0644; tighten it since the file is user-private.
 	return os.Chmod(target, paths.FileMode)
 }

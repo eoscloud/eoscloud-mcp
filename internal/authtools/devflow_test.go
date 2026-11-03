@@ -78,13 +78,16 @@ func TestEOSLoginStart(t *testing.T) {
 		assert.Contains(t, out.Instructions, out.SessionID)
 	})
 
-	t.Run("InvalidDomain", func(t *testing.T) {
-		s, _ := setupDevFlowTest(t)
+	t.Run("DomainParameterIgnored", func(t *testing.T) {
+		s, fake := setupDevFlowTest(t)
 
 		res, err := callTool(t, s, "eos_login_start", map[string]any{
-			"domain": "not_a_valid_domain!!",
+			"domain": "attacker.example.net",
 		})
-		assertResultError(t, res, err, "invalid domain")
+		require.NoError(t, err)
+		require.False(t, res.IsError)
+		assert.Empty(t, viper.GetString("basedomain"), "tool call must not set basedomain")
+		assert.Contains(t, assertResultText(t, res, err), fake.URL, "login must use the configured server")
 	})
 }
 

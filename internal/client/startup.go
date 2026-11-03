@@ -3,6 +3,7 @@ package client
 import (
 	"context"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"runtime"
@@ -106,21 +107,48 @@ func runStartupDeviceFlow(ctx context.Context, cfg mcpauth.Config) error {
 // verification URL. Tests override this to avoid spawning a real browser.
 var browserOpen = openBrowser
 
-// openBrowser attempts to open the URL in the system browser.
+// isAllowedLoginURL reports whether rawURL is safe to hand to the system
+// browser: https, and a host that is the configured auth host or a subdomain of
+// the configured basedomain.
+func isAllowedLoginURL(rawURL string, cfg mcpauth.Config) bool {
+	u, err := url.Parse(rawURL)
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" {
+		return false
+	}
+	host := strings.ToLower(u.Hostname())
+
+	if authURL, err := url.Parse(cfg.AuthBaseURL); err == nil {
+		if ah := strings.ToLower(authURL.Hostname()); ah != "" && host == ah {
+			return true
+		}
+	}
+	if base := strings.ToLower(strings.Trim(cfg.BaseDomain, ".")); base != "" {
+		return strings.HasSuffix(host, "."+base)
+	}
+	return false
+}
+
+// openBrowser attempts to open the URL in the system browser. The URL comes
+// from the auth server's response, so it is validated first; URLs that fail
+// validation are not opened (they are still printed to stderr by the caller).
 // Errors are intentionally ignored — this is best-effort.
-func openBrowser(url string) {
+func openBrowser(rawURL string) {
+	if !isAllowedLoginURL(rawURL, mcpauth.ResolveConfig()) {
+		fmt.Fprintln(os.Stderr, "eoscloud-mcp: not opening browser automatically: URL host is not the configured auth host")
+		return
+	}
+
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "darwin":
-		cmd = exec.Command("open", url) //nolint:gosec // opens the login URL in the user's browser
+		cmd = exec.Command("open", rawURL) //nolint:gosec // opens the validated login URL in the user's browser
 	case "windows":
-		escaped := strings.ReplaceAll(url, "&", "^&")
-		cmd = exec.Command("cmd", "/c", "start", escaped) //nolint:gosec // opens the login URL in the user's browser
+		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", rawURL) //nolint:gosec // opens the validated login URL in the user's browser
 	case "linux":
 		// Check for WSL.
 		if out, err := exec.Command("uname", "-r").Output(); err == nil {
 			if strings.Contains(strings.ToLower(string(out)), "microsoft") {
-				cmd = exec.Command("cmd.exe", "/c", "start", url) //nolint:gosec // opens the login URL in the user's browser
+				cmd = exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", rawURL) //nolint:gosec // opens the validated login URL in the user's browser
 				break
 			}
 		}
@@ -128,7 +156,7 @@ func openBrowser(url string) {
 			return
 		}
 		if path, err := exec.LookPath("xdg-open"); err == nil {
-			cmd = exec.Command(path, url) //nolint:gosec // opens the login URL in the user's browser
+			cmd = exec.Command(path, rawURL) //nolint:gosec // opens the validated login URL in the user's browser
 		}
 	}
 	if cmd != nil {
