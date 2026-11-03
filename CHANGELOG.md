@@ -1,3 +1,26 @@
+# [0.18.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.17.1...v0.18.0) - 2026-11-03
+
+### ❌ Breaking
+
+[**breaking**]: restrict local file access, annotate tools and harden login (#23) [_(3ed6679)_](https://github.com/eoscloud/eoscloud-mcp/commit/3ed6679f9f3a30e0ec3552968cc32b10179edb7e)
+
+> * fix(vm_push)!: confine local_path to an opt-in directory
+> 
+> local_path is now disabled by default. Setting
+> EOS_MCP_ALLOW_LOCAL_FILES=<dir> enables it, and reads are limited to
+> that directory: symlinks are resolved, paths escaping it are rejected,
+> and the opened file is checked against the resolved path.
+
+> local_path requires EOS_MCP_ALLOW_LOCAL_FILES.
+
+### 🐛 Bug Fixes
+
+- _(deps)_ update go-eoscloud to v0.3.2 (#25) [_(8468735)_](https://github.com/eoscloud/eoscloud-mcp/commit/8468735a3d3cd76391f952eb1c25f1b558cc918a)
+
+### ⏩ CI/CD
+
+- bump minor, not major, for breaking changes before 1.0 (#26) [_(100f36e)_](https://github.com/eoscloud/eoscloud-mcp/commit/100f36e2e953fa9bef2b1a191461a9f119fd14f5)
+
 # [0.17.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.17.0...v0.17.1) - 2026-11-03
 
 ### 🐛 Bug Fixes
