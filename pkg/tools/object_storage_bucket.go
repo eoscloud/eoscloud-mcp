@@ -68,7 +68,7 @@ func registerObjectStorageBucketCreate(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_object_storage_bucket_create",
 			mcp.WithDescription("Create a new object storage bucket."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the object storage bucket.")),
-			mcp.WithString("product_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage product (storage tier / pricing model). Use eos_object_storage_product_list to discover available products.")),
+			mcp.WithString("product_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage bucket product (storage tier / pricing model). Use eos_object_storage_bucket_product_list to discover available products.")),
 			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage district (availability zone). Use eos_object_storage_district_list to discover available districts.")),
 			mcp.WithNumber("quota", mcp.Required(), mcp.Description("Quota for the bucket in MB (e.g. 10000 for 10 GB).")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
