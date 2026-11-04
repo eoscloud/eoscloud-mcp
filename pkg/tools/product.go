@@ -18,7 +18,7 @@ type productClient[T any] interface {
 }
 
 func registerProductTools(s *server.MCPServer, client sdk.Client) {
-	registerComputeProductTools(s, "vm", "VM product (instance type / VM size)",
+	registerComputeProductTools(s, "vm", "VM product (instance type / VM size; each has a category: tiny, standard, cpu-optimized or memory-optimized)",
 		func() productClient[model.VMProduct] { return client.VMProduct() })
 	registerComputeProductTools(s, "volume", "volume product (storage type / IOPS tier)",
 		func() productClient[model.VolumeProduct] { return client.VolumeProduct() })
