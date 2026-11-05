@@ -20,7 +20,7 @@ func TestVMProductList(t *testing.T) {
 		client.EXPECT().VMProduct().Return(products).AnyTimes()
 		products.EXPECT().List(gomock.Any(), gomock.Any()).Return(&api.Page[model.VMProduct]{
 			Count:   1,
-			Results: []model.VMProduct{{ID: "p-1", Name: "small", CPUCount: 2}},
+			Results: []model.VMProduct{{ID: "p-1", Name: "small", CPUCount: 2, Category: model.VMProductCategoryCPUOptimized}},
 		}, nil)
 
 		s := newTestServer(t, client)
@@ -31,6 +31,13 @@ func TestVMProductList(t *testing.T) {
 		assertResultJSON(t, text, &parsed)
 		if parsed["count"] != float64(1) {
 			t.Errorf("count = %v, want 1", parsed["count"])
+		}
+		results, _ := parsed["results"].([]any)
+		if len(results) != 1 {
+			t.Fatalf("results = %v, want 1 item", parsed["results"])
+		}
+		if got := results[0].(map[string]any)["category"]; got != "cpu-optimized" {
+			t.Errorf("category = %v, want cpu-optimized", got)
 		}
 	})
 
