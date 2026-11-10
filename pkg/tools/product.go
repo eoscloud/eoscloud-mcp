@@ -18,25 +18,25 @@ type productClient[T any] interface {
 }
 
 func registerProductTools(s *server.MCPServer, client sdk.Client) {
-	registerComputeProductTools(s, "vm", "VM product (instance type / VM size; each has a category: tiny, standard, cpu-optimized or memory-optimized)",
+	registerComputeProductTools(s, "vm", "VM product (instance type / VM size; each has a category: tiny, standard, cpu-optimized or memory-optimized)", filtersVMProduct,
 		func() productClient[model.VMProduct] { return client.VMProduct() })
-	registerComputeProductTools(s, "volume", "volume product (storage type / IOPS tier)",
+	registerComputeProductTools(s, "volume", "volume product (storage type / IOPS tier)", filtersProduct,
 		func() productClient[model.VolumeProduct] { return client.VolumeProduct() })
-	registerComputeProductTools(s, "public_ip", "public IP product",
+	registerComputeProductTools(s, "public_ip", "public IP product", filtersProduct,
 		func() productClient[model.PublicIPProduct] { return client.PublicIPProduct() })
-	registerComputeProductTools(s, "load_balancer", "load balancer product",
+	registerComputeProductTools(s, "load_balancer", "load balancer product", filtersProduct,
 		func() productClient[model.LoadBalancerProduct] { return client.LoadBalancerProduct() })
 }
 
 // registerComputeProductTools registers eos_compute_<kind>_product_list and
 // eos_compute_<kind>_product_get. products is resolved lazily so registration
 // never dereferences client.
-func registerComputeProductTools[T any](s *server.MCPServer, kind, noun string, products func() productClient[T]) {
+func registerComputeProductTools[T any](s *server.MCPServer, kind, noun, filters string, products func() productClient[T]) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_"+kind+"_product_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all available compute products of kind: " + noun + "."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filters)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)

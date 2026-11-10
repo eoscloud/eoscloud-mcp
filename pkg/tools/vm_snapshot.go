@@ -25,7 +25,7 @@ func registerVMSnapshotList(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_snapshot_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all VM snapshots in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersSnapshot)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -65,7 +65,7 @@ func registerVMSnapshotGet(s *server.MCPServer, client sdk.Client) {
 func registerVMSnapshotCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_create",
-			mcp.WithDescription("Create a snapshot of a virtual machine."),
+			mcp.WithDescription("Create a disk-only snapshot of a virtual machine (no memory state). The VM must be READY and started or stopped. The name must be unique per VM. A started VM is frozen on a best effort basis, so its filesystems may not be crash-consistent: stop it first for a clean snapshot. The VM is locked (UPDATING) while the snapshot is taken. A VM with snapshots cannot be deleted. An organization limit applies."),
 			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the virtual machine to snapshot.")),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name for the snapshot. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("Optional description for the snapshot.")),
@@ -134,7 +134,7 @@ func registerVMSnapshotPatch(s *server.MCPServer, client sdk.Client) {
 func registerVMSnapshotRestore(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_restore",
-			mcp.WithDescription("Restore a virtual machine from a snapshot."),
+			mcp.WithDescription("Restore a virtual machine's disk from one of its own snapshots. Destructive: everything written after the snapshot is lost. The VM must be READY and started or stopped. Disk only, no request body."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the snapshot to restore from.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -151,7 +151,7 @@ func registerVMSnapshotRestore(s *server.MCPServer, client sdk.Client) {
 func registerVMSnapshotDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_snapshot_delete",
-			mcp.WithDescription("Delete a VM snapshot."),
+			mcp.WithDescription("Delete a VM snapshot. The VM must be READY. Delete all snapshots of a VM before deleting the VM."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the snapshot to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

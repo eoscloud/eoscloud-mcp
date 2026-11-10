@@ -16,7 +16,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_acl_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all access control lists (ACLs) in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersACL)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -54,7 +54,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	// Create ACL
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_create",
-			mcp.WithDescription("Create a new ACL."),
+			mcp.WithDescription("Create a new ACL, a named container of firewall rules, in a block. The name is unique in the realm and cannot be changed later. A new ACL has no ingress rules and does nothing until you add rules (eos_compute_acl_rule_create) and attach it to a network (acl_ids in eos_compute_network_update)."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the ACL. "+descNameRule)),
 			mcp.WithString("block_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Block (availability zone) ID.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
@@ -76,7 +76,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	// Patch ACL (partial update)
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_patch",
-			mcp.WithDescription("Update an ACL's description."),
+			mcp.WithDescription("Update an ACL's description. The name and block cannot be changed."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL.")),
 			mcp.WithString("description", mcp.Required(), mcp.Description("New description.")),
 		),
@@ -97,7 +97,7 @@ func registerACLTools(s *server.MCPServer, client sdk.Client) {
 	// Delete ACL
 	s.AddTool(
 		mcp.NewTool("eos_compute_acl_delete",
-			mcp.WithDescription("Delete an ACL."),
+			mcp.WithDescription("Delete an ACL together with all its rules. It fails with 422 while a network uses it: detach it with eos_compute_network_update first."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the ACL to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

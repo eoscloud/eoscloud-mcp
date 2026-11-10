@@ -28,7 +28,7 @@ func registerPeeringGroupList(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_peering_group_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all peering groups in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersPeeringGroup)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -68,7 +68,7 @@ func registerPeeringGroupGet(s *server.MCPServer, client sdk.Client) {
 func registerPeeringGroupCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_create",
-			mcp.WithDescription("Create a new peering group."),
+			mcp.WithDescription("Create a new peering group in a district: its member networks (also in different blocks) can reach each other. A network is in at most one group and must be READY, on the same uplink as the other members of its block, and not used by a load balancer, a port forward or a VM with an attached public IP. Max 100 members."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the peering group. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the district (availability zone) the peering group belongs to.")),
@@ -95,7 +95,7 @@ func registerPeeringGroupCreate(s *server.MCPServer, client sdk.Client) {
 func registerPeeringGroupUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_update",
-			mcp.WithDescription("Replace a peering group. All fields are sent; network_ids replaces the group's current member networks. Use eos_compute_peering_group_add_member / eos_compute_peering_group_remove_member to change membership incrementally."),
+			mcp.WithDescription("Update a peering group's name and description. district_id and network_ids are read-only on update and are ignored: change membership with eos_compute_peering_group_add_member / eos_compute_peering_group_remove_member."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
 			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
@@ -149,7 +149,7 @@ func registerPeeringGroupPatch(s *server.MCPServer, client sdk.Client) {
 func registerPeeringGroupAddMember(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_add_member",
-			mcp.WithDescription("Add a network to a peering group."),
+			mcp.WithDescription("Add a network to a peering group. Group and network must be READY, and the network must meet the membership rules (see create). Asynchronous: the group is UPDATING until peering is done."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
 			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network to add to the group.")),
 		),
@@ -170,7 +170,7 @@ func registerPeeringGroupAddMember(s *server.MCPServer, client sdk.Client) {
 func registerPeeringGroupRemoveMember(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_remove_member",
-			mcp.WithDescription("Remove a network from a peering group."),
+			mcp.WithDescription("Remove a network from a peering group. The network must be a member (422 otherwise) and not used by a load balancer, a port forward or a VM with an attached public IP."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPeeringGroupID)),
 			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network to remove from the group.")),
 		),
@@ -191,7 +191,7 @@ func registerPeeringGroupRemoveMember(s *server.MCPServer, client sdk.Client) {
 func registerPeeringGroupDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_peering_group_delete",
-			mcp.WithDescription("Delete a peering group."),
+			mcp.WithDescription("Delete a peering group. It must have no member networks (422 otherwise): remove them first."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the peering group to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

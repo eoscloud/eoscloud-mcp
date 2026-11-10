@@ -24,7 +24,7 @@ func registerVMTemplateList(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_template_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all VM templates in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersTemplate)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -64,9 +64,9 @@ func registerVMTemplateGet(s *server.MCPServer, client sdk.Client) {
 func registerVMTemplateCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_template_create",
-			mcp.WithDescription("Create a VM template from an existing virtual machine."),
+			mcp.WithDescription("Create a reusable VM template from a virtual machine. The source VM must be READY and stopped, with a root disk of at most 50000 MB (server default). The template name must be unique in the realm. The template can only be used for VMs in the source VM's block. The VM is locked (UPDATING) while the template is created. An organization limit applies."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name for the template. "+descNameRule)),
-			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the source virtual machine.")),
+			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the source virtual machine; it must be stopped.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -142,7 +142,7 @@ func registerVMTemplatePatch(s *server.MCPServer, client sdk.Client) {
 func registerVMTemplateDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_template_delete",
-			mcp.WithDescription("Delete a VM template."),
+			mcp.WithDescription("Delete a VM template. VMs already created from it are not affected."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the template to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

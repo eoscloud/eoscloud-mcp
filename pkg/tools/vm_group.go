@@ -29,7 +29,7 @@ func registerVMGroupList(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_group_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all VM groups in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersVMGroup)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -69,7 +69,7 @@ func registerVMGroupGet(s *server.MCPServer, client sdk.Client) {
 func registerVMGroupCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_create",
-			mcp.WithDescription("Create a new VM group."),
+			mcp.WithDescription("Create a new VM group in a district. A group is the target of load balancers and can be used as an ACL rule source or destination ('+<group-id>'). Fill it with eos_compute_vm_group_add_member: members cannot be changed through update. Max 100 members; a VM may be in several groups."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the VM group. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the district (availability zone) the VM group belongs to.")),
@@ -94,7 +94,7 @@ func registerVMGroupCreate(s *server.MCPServer, client sdk.Client) {
 func registerVMGroupUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_update",
-			mcp.WithDescription("Update a VM group's mutable fields."),
+			mcp.WithDescription("Update a VM group's name and description. Members and district cannot be changed here."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMGroupID)),
 			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("description", mcp.Description("New description.")),
@@ -144,7 +144,7 @@ func registerVMGroupPatch(s *server.MCPServer, client sdk.Client) {
 func registerVMGroupAddMember(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_add_member",
-			mcp.WithDescription("Add a VM to a VM group."),
+			mcp.WithDescription("Add a VM to a VM group. Group and VM must be READY and in the same realm; a VM already in the group gives 422. While a load balancer targets the group, a VM that would put two members of one block on different networks is rejected (422)."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descVMGroupID)),
 			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the VM to add to the group.")),
 		),
@@ -186,7 +186,7 @@ func registerVMGroupRemoveMember(s *server.MCPServer, client sdk.Client) {
 func registerVMGroupDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_group_delete",
-			mcp.WithDescription("Delete a VM group."),
+			mcp.WithDescription("Delete a VM group. It fails with 422 while an ACL rule references it or a load balancer targets it."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the VM group to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

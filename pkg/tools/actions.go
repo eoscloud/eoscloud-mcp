@@ -14,7 +14,7 @@ const supportedActionResources = "vm, network, volume, acl, acl_rule, public_ip,
 func registerActionsTools(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_actions_list",
-			mcp.WithDescription("List available server-side actions for a specific compute resource instance. "+
+			mcp.WithDescription("List the server-side actions available right now for a specific compute resource instance, and why an unavailable one is not. Use it before a change when unsure whether the resource is in the right state. "+
 				"Supported resource types: "+supportedActionResources+"."),
 			mcp.WithString("resource", mcp.Required(), mcp.Description(
 				"Resource type. One of: "+supportedActionResources+".",

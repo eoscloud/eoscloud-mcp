@@ -13,7 +13,7 @@ func registerVMImageTools(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_vm_image_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all available VM base images that can be used when creating virtual machines."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersVMImage)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)

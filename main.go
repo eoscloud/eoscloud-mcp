@@ -72,6 +72,7 @@ func main() {
 		serverName,
 		Version,
 		server.WithToolCapabilities(true),
+		server.WithInstructions(tools.Instructions),
 	)
 	registerTools(s, sdk.Wrap(eosClient))
 	toolutil.SetMaxResponseBytes(toolutil.MaxResponseBytesFromEnv())
