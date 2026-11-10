@@ -68,6 +68,10 @@ jobs:
           GPG_FINGERPRINT: ${{ steps.gpg.outputs.fingerprint }}
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
 
+      # The ubuntu-26.04 runner image (ubuntu-latest) no longer ships apt-ftparchive.
+      - name: install APT tooling
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends apt-utils dpkg-dev
+
       - name: attach APT index
         run: scripts/apt-index.sh "$GITHUB_REF_NAME" dist
         env:
