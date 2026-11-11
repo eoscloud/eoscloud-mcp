@@ -1,3 +1,21 @@
+# [0.19.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.19.0...v0.19.1) - 2026-11-11
+
+### 🐛 Bug Fixes
+
+- _(deps)_ update go-eoscloud to v0.4.3 (#34) [_(f6d6bd1)_](https://github.com/eoscloud/eoscloud-mcp/commit/f6d6bd134627afb62bfb5664b37dab71191be0f1)
+
+### 🧹 Chore
+
+- _(compute)_ adapt and improve mcp context for compute (#32) [_(5c74a62)_](https://github.com/eoscloud/eoscloud-mcp/commit/5c74a6216f2ad9129d17d55a40b57c52a49e4361)
+
+### ⏩ CI/CD
+
+- remove unneeded comment from internal-release.sh (#33) [_(8a1b9d0)_](https://github.com/eoscloud/eoscloud-mcp/commit/8a1b9d02c8d6a1f05f8f507642e2ace4e87d5abd)
+
+- parse the internal release id without a pipe (#31) [_(615674c)_](https://github.com/eoscloud/eoscloud-mcp/commit/615674cd33c61ba231e678ff2440d95eef204364)
+
+- install APT tooling before building the APT index (#29) [_(b5aa5f6)_](https://github.com/eoscloud/eoscloud-mcp/commit/b5aa5f67298ade9dcb38315eaefd65c20446b62e)
+
 # [0.19.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.18.0...v0.19.0) - 2026-11-05
 
 ### 🚀 Features
