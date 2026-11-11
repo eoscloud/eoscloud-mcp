@@ -13,7 +13,7 @@ func registerDistrictTools(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_district_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all districts (availability zones) available for compute resources."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersDistrict)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)

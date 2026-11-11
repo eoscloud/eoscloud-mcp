@@ -30,7 +30,7 @@ func registerPublicIPList(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_public_ip_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all public IP addresses in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersPublicIP)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -70,7 +70,7 @@ func registerPublicIPGet(s *server.MCPServer, client sdk.Client) {
 func registerPublicIPCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_create",
-			mcp.WithDescription("Allocate a new public IP address."),
+			mcp.WithDescription("Allocate a new public IP address on a network. The platform picks the address: ip is empty until status is READY. It is billed while it exists. Organization limits per IP family apply. Then attach it to a VM (eos_compute_public_ip_attach) or use it as the listener of a port forward."),
 			mcp.WithString("network_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Network ID to associate the public IP with.")),
 			mcp.WithNumber("ip_family", mcp.Required(), mcp.Description("IP family: 4 for IPv4, 6 for IPv6.")),
 		),
@@ -133,7 +133,7 @@ func registerPublicIPPatch(s *server.MCPServer, client sdk.Client) {
 func registerPublicIPDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_delete",
-			mcp.WithDescription("Release (delete) a public IP address."),
+			mcp.WithDescription("Release (delete) a public IP address. It fails with 422 for a network's default IPs (default=true), while the IP is attached to a VM (detach it first) and while a port forward uses it as listener."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the public IP to release.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -149,7 +149,7 @@ func registerPublicIPDelete(s *server.MCPServer, client sdk.Client) {
 func registerPublicIPAttach(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_public_ip_attach",
-			mcp.WithDescription("Attach a public IP address to a virtual machine."),
+			mcp.WithDescription("Attach a public IP address to a virtual machine as its external address. IP and VM must be READY, the IP unattached, not a default IP and not the listener of a port forward, and the VM must have an address of the IP's family. A VM holds at most one public IP per family: attaching another replaces the old one, which becomes unattached."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descPublicIPID)),
 			mcp.WithString("vm_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the virtual machine to attach to.")),
 		),

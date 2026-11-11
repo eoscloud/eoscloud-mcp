@@ -27,7 +27,7 @@ func registerLoadBalancerList(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_load_balancer_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all load balancers in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersLoadBalancer)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -67,13 +67,14 @@ func registerLoadBalancerGet(s *server.MCPServer, client sdk.Client) {
 func registerLoadBalancerCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_load_balancer_create",
-			mcp.WithDescription("Create a new load balancer."),
+			mcp.WithDescription("Create a load balancer. The platform reserves a virtual IP (the listener, shown once status is READY) in the district and forwards protocol traffic from source_ports to destination_ports of the members of target_group_id, a VM group. "+
+				"The group must be in the same district and load balancer capable (loadbalancer_capable=true: the members of one block share one network). Billed while it exists. district_id, target_group_id and ip_family cannot be changed later."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the load balancer. "+descNameRule)),
 			mcp.WithString("protocol", mcp.Required(), mcp.Description("Protocol: 'tcp' or 'udp'.")),
-			mcp.WithArray("source_ports", mcp.Required(), mcp.Description("Source port list."), mcp.WithStringItems()),
-			mcp.WithArray("destination_ports", mcp.Description("Destination port list."), mcp.WithStringItems()),
+			mcp.WithArray("source_ports", mcp.Required(), mcp.Description(descLBPorts), mcp.WithStringItems()),
+			mcp.WithArray("destination_ports", mcp.Description(descLBDestPorts), mcp.WithStringItems()),
 			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the district (availability zone) the load balancer belongs to.")),
-			mcp.WithString("target_group_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the target group the load balancer forwards to.")),
+			mcp.WithString("target_group_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the VM group whose members receive the traffic (eos_compute_vm_group_list). It must be in district_id and have loadbalancer_capable=true.")),
 			mcp.WithNumber("ip_family", mcp.Required(), mcp.Description("IP family: 4 for IPv4, 6 for IPv6.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
@@ -104,8 +105,8 @@ func registerLoadBalancerUpdate(s *server.MCPServer, client sdk.Client) {
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descLoadBalancerID)),
 			mcp.WithString("name", mcp.Required(), mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("protocol", mcp.Required(), mcp.Description("Protocol: 'tcp' or 'udp'.")),
-			mcp.WithArray("source_ports", mcp.Required(), mcp.Description("Source port list."), mcp.WithStringItems()),
-			mcp.WithArray("destination_ports", mcp.Description("Destination port list."), mcp.WithStringItems()),
+			mcp.WithArray("source_ports", mcp.Required(), mcp.Description(descLBPorts), mcp.WithStringItems()),
+			mcp.WithArray("destination_ports", mcp.Description(descLBDestPorts), mcp.WithStringItems()),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -133,8 +134,8 @@ func registerLoadBalancerPatch(s *server.MCPServer, client sdk.Client) {
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descLoadBalancerID)),
 			mcp.WithString("name", mcp.Description("New name. "+descNameRule)),
 			mcp.WithString("protocol", mcp.Description("Protocol: 'tcp' or 'udp'.")),
-			mcp.WithArray("source_ports", mcp.Description("Source port list."), mcp.WithStringItems()),
-			mcp.WithArray("destination_ports", mcp.Description("Destination port list."), mcp.WithStringItems()),
+			mcp.WithArray("source_ports", mcp.Description(descLBPorts), mcp.WithStringItems()),
+			mcp.WithArray("destination_ports", mcp.Description(descLBDestPorts), mcp.WithStringItems()),
 			mcp.WithString("description", mcp.Description("New description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -170,3 +171,8 @@ func registerLoadBalancerDelete(s *server.MCPServer, client sdk.Client) {
 		},
 	)
 }
+
+const (
+	descLBPorts     = "Listener port list: each a single port or a 'start-end' range within 1-65535, e.g. [\"80\", \"8000-8010\"]. Must not overlap another load balancer on the same listener and protocol."
+	descLBDestPorts = "Backend port list. Defaults to source_ports. It needs the same number of entries as source_ports, each a single port or a range of the same size as its source entry."
+)

@@ -14,21 +14,30 @@ import (
 // withListOptions returns the standard list-options tool params that should be
 // applied to every *_list tool.
 func withListOptions() []mcp.ToolOption {
+	return withListOptionsFor("")
+}
+
+// withListOptionsFor is withListOptions with the filter keys of one resource
+// spelled out in the filter parameter, so a model does not have to guess them.
+func withListOptionsFor(filterKeys string) []mcp.ToolOption {
+	filterDesc := "Server-side filter as comma-separated key=value pairs (e.g. \"name=web-1,status=READY\"). " +
+		"Each key becomes a query parameter. Values match exactly; for a part of a name use name__contains=web. " +
+		"A value cannot contain a comma. " +
+		"A key the resource does not support is ignored, so check that the result is filtered."
+	if filterKeys != "" {
+		filterDesc += " Keys for this resource: " + filterKeys + "."
+	}
 	return []mcp.ToolOption{
-		mcp.WithString("filter",
-			mcp.Description("Server-side filter as comma-separated key=value pairs (e.g. \"name=web-1,status=ready\"). "+
-				"Each key becomes a query parameter. Values match exactly; for a part of a name use name__contains=web. "+
-				"Supported keys depend on the resource, and a key the resource does not support is ignored, so check that the result is filtered."),
-		),
+		mcp.WithString("filter", mcp.Description(filterDesc)),
 		mcp.WithNumber("page",
-			mcp.Description("1-based page number (default: server default, typically 1)."),
+			mcp.Description("1-based page number (default 1). The response has count and next: when count is larger than the items returned, fetch the next page."),
 		),
 		mcp.WithNumber("page_size",
-			mcp.Description("Number of items per page (default: server default)."),
+			mcp.Description("Number of items per page (default 25; the compute API returns at most 250 even if more is asked for)."),
 		),
 		mcp.WithString("fields",
 			mcp.Description("Optional comma-separated list of top-level fields to keep on each result item "+
-				"(applied client-side after the response is fetched). Reduces response size."),
+				"(applied client-side after the response is fetched). Reduces response size, e.g. \"id,name,status\"."),
 		),
 	}
 }

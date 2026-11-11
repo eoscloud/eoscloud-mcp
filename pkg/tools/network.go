@@ -24,7 +24,7 @@ func registerNetworkList(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_network_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all networks in the current organization and realm."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersNetwork)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -64,12 +64,12 @@ func registerNetworkGet(s *server.MCPServer, client sdk.Client) {
 func registerNetworkCreate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_create",
-			mcp.WithDescription("Create a new network."),
+			mcp.WithDescription("Create a new network in a block. Asynchronous: poll eos_compute_network_get until status is READY; dns_zone and the prefixes appear then. A default ACL is created and attached automatically (ingress is dropped, egress allowed): to open ingress, create an ACL with rules and attach it through acl_ids (eos_compute_network_update). The name and prefixes cannot be changed later."),
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the network. "+descNameRule)),
 			mcp.WithString("block_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Block (availability zone) ID.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
-			mcp.WithString("v4_prefix", mcp.Description("IPv4 CIDR prefix (e.g. 10.0.0.0/24).")),
-			mcp.WithString("v6_prefix", mcp.Description("IPv6 CIDR prefix.")),
+			mcp.WithString("v4_prefix", mcp.Description("IPv4 CIDR prefix (e.g. 10.0.0.0/24). Must be a private range, unique in the block. Omit it to get a free random /24.")),
+			mcp.WithString("v6_prefix", mcp.Description("IPv6 CIDR prefix. Must be a private (fd00::/8) /64, unique in the block. Omit it to get a free random one.")),
 			mcp.WithArray("acl_ids", mcp.Description("ACL IDs to associate with the network."), mcp.WithStringItems(mcp.Pattern(uuidPattern))),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -97,7 +97,7 @@ func registerNetworkCreate(s *server.MCPServer, client sdk.Client) {
 func registerNetworkUpdate(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_update",
-			mcp.WithDescription("Update a network's mutable fields."),
+			mcp.WithDescription("Update a network's description and ACLs, the only mutable fields. Passing acl_ids replaces the whole list."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network.")),
 			mcp.WithString("description", mcp.Description("New description.")),
 			mcp.WithArray("acl_ids", mcp.Description(descNetworkACLIDs), mcp.WithStringItems(mcp.Pattern(uuidPattern))),
@@ -143,7 +143,7 @@ func registerNetworkPatch(s *server.MCPServer, client sdk.Client) {
 func registerNetworkDelete(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_network_delete",
-			mcp.WithDescription("Delete a network."),
+			mcp.WithDescription("Delete a network. It fails while VMs, port forwards or non-default public IPs still use it: remove those first. Its default ACL goes with it."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the network to delete.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {

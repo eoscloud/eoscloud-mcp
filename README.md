@@ -54,10 +54,12 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 
 ### List parameters
 
+The server also sends MCP instructions on connect: IDs and discovery order, the asynchronous `status` model, and which dependencies block a delete. Each compute `*_list` tool names the filter keys its resource supports.
+
 Every `*_list` tool accepts these optional parameters:
 
 - `filter` — server-side filter as comma-separated `key=value` pairs (e.g. `name=web-1,status=ready`). Values match exactly; use `name__contains=web` for a part of a name. A key the resource does not support is ignored.
-- `page`, `page_size` — pagination.
+- `page`, `page_size` — pagination (25 items per page by default; the compute API returns at most 250).
 - `fields` — client-side projection: comma-separated list of top-level keys to keep on each result item, to reduce response size.
 
 ## Installation

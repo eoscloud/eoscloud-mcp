@@ -13,7 +13,7 @@ func registerBlockTools(s *server.MCPServer, client sdk.Client) {
 		mcp.NewTool("eos_compute_block_list",
 			append([]mcp.ToolOption{
 				mcp.WithDescription("List all blocks (availability zones) available for compute resources."),
-			}, withListOptions()...)...,
+			}, withListOptionsFor(filtersBlock)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
