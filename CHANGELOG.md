@@ -1,3 +1,9 @@
+# [0.19.2](https://github.com/eoscloud/eoscloud-mcp/compare/v0.19.1...v0.19.2) - 2026-11-12
+
+### 🐛 Bug Fixes
+
+- Correct console and exec calls via go-eoscloud upgrade (#35) [_(07b7e5d)_](https://github.com/eoscloud/eoscloud-mcp/commit/07b7e5df182850447925f625b5944d255e02c2d6)
+
 # [0.19.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.19.0...v0.19.1) - 2026-11-11
 
 ### 🐛 Bug Fixes
