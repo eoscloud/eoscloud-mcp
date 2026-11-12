@@ -186,8 +186,8 @@ func resolvePushReader(contentBase64, localPath, localBase string) (io.Reader, f
 // stdout/stderr output into a tool result.
 func drainExec(stream *pushStream, readErrChan, writeErrChan <-chan error) *mcp.CallToolResult {
 	select {
-	case <-readErrChan:
-	case <-writeErrChan:
+	case <-readErrChan: //nolint:errcheck // only waiting for the session to end
+	case <-writeErrChan: //nolint:errcheck // only waiting for the session to end
 	}
 	_ = stream.Close()
 

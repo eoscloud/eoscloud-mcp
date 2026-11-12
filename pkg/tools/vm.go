@@ -398,8 +398,8 @@ func registerVMExec(s *server.MCPServer, client sdk.Client) {
 				return errResult(err)
 			}
 			select {
-			case <-readErrChan:
-			case <-writeErrChan:
+			case <-readErrChan: //nolint:errcheck // only waiting for the session to end
+			case <-writeErrChan: //nolint:errcheck // only waiting for the session to end
 			}
 			_ = stream.Close()
 
