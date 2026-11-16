@@ -16,7 +16,7 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 |----------------------------------|---|
 | **Blocks** (availability zones)  | list |
 | **VM Products** (instance types) | list, get |
-| **Volume Products**              | list, get |
+| **Volume Products**              | list, get (each product reports its `storage_type`) |
 | **Public IP Products**           | list, get |
 | **Load Balancer Products**       | list, get |
 | **VM Images**                    | list |
@@ -27,7 +27,7 @@ The server exposes MCP tools for all major eos cloud resources, plus first-class
 | **Public IPs**                   | list, get, create, delete, attach to VM, detach from VM |
 | **Port Forwarding**              | list, get, create, update, patch, delete |
 | **Virtual Machines**             | list, get, create, update, patch, delete, power-on, power-off, force-power-off, reboot, upscale, exec, push |
-| **Volumes**                      | list, get, create, update, patch, delete, attach to VM, detach from VM |
+| **Volumes**                      | list, get, create (optional `storage_type`: `standard`, `local`), update, patch, delete, attach to VM, detach from VM |
 | **VM Snapshots**                 | list, get, create, restore, delete |
 | **VM Templates**                 | list, get, create, delete |
 | **VM Groups**                    | list, get, create, update, patch, delete |

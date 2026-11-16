@@ -76,6 +76,10 @@ func registerVolumeCreate(s *server.MCPServer, client sdk.Client) {
 			mcp.WithString("block_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("Block (availability zone) ID.")),
 			mcp.WithNumber("capacity", mcp.Required(), mcp.Description("Volume capacity in MB (e.g. 10000 for 10 GB). At most the volume product's max_size (100000 MB by default); it can only grow later.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
+			mcp.WithString("storage_type", mcp.Enum(
+				string(model.StorageTypeStandard),
+				string(model.StorageTypeLocal),
+			), mcp.Description("Optional storage type: standard or local. Available types depend on the block; see eos_compute_volume_product_list (each product reports its storage_type). Defaults to the API default if omitted.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			volReq := model.VolumeRequest{
@@ -83,6 +87,7 @@ func registerVolumeCreate(s *server.MCPServer, client sdk.Client) {
 				Block:       mcp.ParseString(req, "block_id", ""),
 				Capacity:    mcp.ParseInt(req, "capacity", 0),
 				Description: mcp.ParseString(req, "description", ""),
+				StorageType: model.StorageTypeEnum(mcp.ParseString(req, "storage_type", "")),
 			}
 			vol, err := client.Volume().Create(ctx, &volReq)
 			if err != nil {

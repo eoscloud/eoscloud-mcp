@@ -109,9 +109,10 @@ func TestVolumeCreate(t *testing.T) {
 
 		s := newTestServer(t, tc.client)
 		res, err := callTool(t, s, "eos_compute_volume_create", map[string]any{
-			"name":     "my-vol",
-			"block_id": "block-1",
-			"capacity": float64(10240),
+			"name":         "my-vol",
+			"block_id":     "block-1",
+			"capacity":     float64(10240),
+			"storage_type": "local",
 		})
 		text := assertResultText(t, res, err)
 
@@ -126,6 +127,9 @@ func TestVolumeCreate(t *testing.T) {
 		}
 		if captured.Capacity != 10240 {
 			t.Errorf("Capacity = %d, want 10240", captured.Capacity)
+		}
+		if captured.StorageType != computemodel.StorageTypeLocal {
+			t.Errorf("StorageType = %q, want %q", captured.StorageType, computemodel.StorageTypeLocal)
 		}
 
 		var vol computemodel.VolumeDetail
