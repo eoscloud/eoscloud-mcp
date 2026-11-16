@@ -1,3 +1,13 @@
+# [0.20.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.19.2...v0.20.0) - 2026-11-16
+
+### 🚀 Features
+
+- local storage support (#37) [_(310c432)_](https://github.com/eoscloud/eoscloud-mcp/commit/310c432547383755c113a946a618705f4d12aadf)
+
+### 🐛 Bug Fixes
+
+- Update go-eoscloud to fix device flow token namespace (#39) [_(e4bd292)_](https://github.com/eoscloud/eoscloud-mcp/commit/e4bd2928c44a3edd3b99b9764fdf9fcd529ea87e)
+
 # [0.19.2](https://github.com/eoscloud/eoscloud-mcp/compare/v0.19.1...v0.19.2) - 2026-11-12
 
 ### 🐛 Bug Fixes
