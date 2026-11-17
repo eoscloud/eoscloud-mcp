@@ -1,3 +1,9 @@
+# [0.21.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.20.0...v0.21.0) - 2026-11-17
+
+### 🚀 Features
+
+- _(object-storage)_ Add missing product fields (#40) [_(0ab2d66)_](https://github.com/eoscloud/eoscloud-mcp/commit/0ab2d66c0cecf934d706aa48641cd89837e0d337)
+
 # [0.20.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.19.2...v0.20.0) - 2026-11-16
 
 ### 🚀 Features
