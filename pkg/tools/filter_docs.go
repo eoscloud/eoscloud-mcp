@@ -22,6 +22,9 @@ const (
 		"block_ids__id__in (a single block ID: products available in that block), unit (pieces, minutes, gigabytes), " +
 		"weight and micro_credits_per_unit (each also with __gt, __gte, __lt, __lte). Products are ordered by weight"
 
+	filtersBucketProduct = "id__startswith, name, name__contains, description__contains, active (true/false), " +
+		"unit (gigabytehours), weight and micro_credits_per_unit (each also with __gt, __gte, __lt, __lte). Products are ordered by weight"
+
 	filtersBlock = "id__startswith, name, name__contains, identifier, architecture (amd64, arm64), " +
 		"optimization (d general, g GPU, a ARM, c compute, m memory), product (a product ID: blocks offering it)"
 

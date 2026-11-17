@@ -74,7 +74,7 @@ func registerObjectStorageBucketCreate(s *server.MCPServer, client sdk.Client) {
 			mcp.WithString("name", mcp.Required(), mcp.Description("Name of the object storage bucket.")),
 			mcp.WithString("product_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage bucket product (storage tier / pricing model). Use eos_object_storage_bucket_product_list to discover available products.")),
 			mcp.WithString("district_id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage district (availability zone). Use eos_object_storage_district_list to discover available districts.")),
-			mcp.WithNumber("quota", mcp.Required(), mcp.Description("Quota for the bucket in MB (e.g. 10000 for 10 GB).")),
+			mcp.WithNumber("quota", mcp.Required(), mcp.Description("Quota for the bucket in MB (e.g. 10000 for 10 GB). It must lie within the product's min_quota_bytes and max_quota_bytes, which are given in bytes (divide by 1000000 for MB); default_quota_bytes is the product's suggested size. See eos_object_storage_bucket_product_get.")),
 			mcp.WithString("description", mcp.Description("Optional description.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
@@ -137,9 +137,9 @@ func registerObjectStorageBucketDelete(s *server.MCPServer, client sdk.Client) {
 func registerObjectStorageBucketGrow(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_grow",
-			mcp.WithDescription("Grow the quota of an object storage bucket. The new quota must be larger than the current quota."),
+			mcp.WithDescription("Grow the quota of an object storage bucket. The new quota must be larger than the current quota and at most the product's max_quota_bytes (given in bytes, not MB)."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description(descBucketID)),
-			mcp.WithNumber("quota", mcp.Required(), mcp.Description("New quota in MB (e.g. 20000 for 20 GB), must be larger than the current quota.")),
+			mcp.WithNumber("quota", mcp.Required(), mcp.Description("New quota in MB (e.g. 20000 for 20 GB), must be larger than the current quota and at most the product's max_quota_bytes (given in bytes, not MB).")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			id := mcp.ParseString(req, "id", "")

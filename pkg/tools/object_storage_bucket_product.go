@@ -14,8 +14,8 @@ func registerObjectStorageBucketProductTools(s *server.MCPServer, client sdk.Cli
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_product_list",
 			append([]mcp.ToolOption{
-				mcp.WithDescription("List all available object storage bucket products (storage tiers / pricing models)."),
-			}, withListOptions()...)...,
+				mcp.WithDescription("List all available object storage bucket products (storage tiers / pricing models). Each reports min_quota_bytes, max_quota_bytes and default_quota_bytes (in bytes), the quota range a bucket on that product may have."),
+			}, withListOptionsFor(filtersBucketProduct)...)...,
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			listValues, err := parseListValues(req)
@@ -37,7 +37,7 @@ func registerObjectStorageBucketProductTools(s *server.MCPServer, client sdk.Cli
 	// Get bucket product by id
 	s.AddTool(
 		mcp.NewTool("eos_object_storage_bucket_product_get",
-			mcp.WithDescription("Get details of a specific object storage bucket product (storage tier / pricing model) by id."),
+			mcp.WithDescription("Get details of a specific object storage bucket product (storage tier / pricing model) by id, including its quota limits: min_quota_bytes, max_quota_bytes and default_quota_bytes (in bytes)."),
 			mcp.WithString("id", mcp.Pattern(uuidPattern), mcp.Required(), mcp.Description("ID of the object storage bucket product.")),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
