@@ -361,7 +361,7 @@ func registerVMChangeNetwork(s *server.MCPServer, client sdk.Client) {
 	)
 }
 
-//nolint:gocognit // existing complexity, also flagged by SonarQube (go:S3776); refactor separately
+//nolint:gocognit // existing complexity; refactor separately
 func registerVMExec(s *server.MCPServer, client sdk.Client) {
 	s.AddTool(
 		mcp.NewTool("eos_compute_vm_exec",

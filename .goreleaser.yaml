@@ -1,4 +1,4 @@
-# Release configuration (.github/workflows/goreleaser.yaml; the internal build
+# Release configuration (.github/workflows/goreleaser.yaml; the mirror build
 # reuses it). releasaurus creates the tag and the GitHub Release; goreleaser
 # appends the assets.
 version: 2
