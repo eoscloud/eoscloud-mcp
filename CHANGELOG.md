@@ -1,3 +1,27 @@
+# [0.21.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.21.0...v0.21.1) - 2026-11-30
+
+### 🧹 Chore
+
+- _(deps)_ update module go.eoscloud.io/go-eoscloud to v0.8.1 (#51) [_(5622b338)_](https://github.com/eoscloud/eoscloud-mcp/commit/5622b33805ae833a79bb20c7c625b637a74e16a7)
+
+- _(deps)_ update rgonnella/releasaurus docker tag to v1.4.1 (#52) [_(6444bd7c)_](https://github.com/eoscloud/eoscloud-mcp/commit/6444bd7c9df7229d9020d0c7dad96442c553dc1c)
+
+- _(deps)_ update dependency goreleaser/goreleaser to v2.20.3 (#47) [_(713e120c)_](https://github.com/eoscloud/eoscloud-mcp/commit/713e120cf9e5a526a009d4f6e991018fc8a67b63)
+
+- _(deps)_ update actions/setup-go action to v7.1.0 (#45) [_(4ba9ed73)_](https://github.com/eoscloud/eoscloud-mcp/commit/4ba9ed7357441854ee4651d6867c91043601e789)
+
+- _(deps)_ update module github.com/mark3labs/mcp-go to v1.6.0 (#48) [_(31881cce)_](https://github.com/eoscloud/eoscloud-mcp/commit/31881cce209ba189bb80e81df52e9579754c84f7)
+
+- _(deps)_ update actions/create-github-app-token action to v3.4.0 (#43) [_(02aa730f)_](https://github.com/eoscloud/eoscloud-mcp/commit/02aa730fb84b48ace44ec8fc91d23310a06b6dcc)
+
+- _(deps)_ update amannn/action-semantic-pull-request action to v6.1.4 (#42) [_(126e5ede)_](https://github.com/eoscloud/eoscloud-mcp/commit/126e5ede6091e44ec5f9f168794813890578c6c1)
+
+- _(deps)_ update dependency golangci/golangci-lint to v2.15.0 (#46) [_(16213a79)_](https://github.com/eoscloud/eoscloud-mcp/commit/16213a791df5a3e78ed9c833338faa8627c2b6b8)
+
+### ⏩ CI/CD
+
+- drop the module token on GitHub and neutral mirror wording (#49) [_(8cc0ead3)_](https://github.com/eoscloud/eoscloud-mcp/commit/8cc0ead3d55e06d975ad52110161b746739e8317)
+
 # [0.21.0](https://github.com/eoscloud/eoscloud-mcp/compare/v0.20.0...v0.21.0) - 2026-11-17
 
 ### 🚀 Features
