@@ -56,7 +56,7 @@ func (s *pushStream) Read(p []byte) (int, error) {
 }
 
 func (s *pushStream) Write(p []byte) (int, error) {
-	if len(p) == 0 {
+	if len(p) < 1 {
 		return 0, nil
 	}
 	switch p[0] {
