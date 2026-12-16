@@ -1,3 +1,15 @@
+# [0.21.3](https://github.com/eoscloud/eoscloud-mcp/compare/v0.21.2...v0.21.3) - 2026-12-16
+
+### 🧹 Chore
+
+- _(deps)_ update module go.eoscloud.io/go-eoscloud to v0.8.3 (#66) [_(aae17db0)_](https://github.com/eoscloud/eoscloud-mcp/commit/aae17db0f0de7762aec0df8484f245e3e95c3d5a)
+
+- _(deps)_ update module github.com/mark3labs/mcp-go to v1.10.0 (#63) [_(179f5ef2)_](https://github.com/eoscloud/eoscloud-mcp/commit/179f5ef26838034dfd2e2121016670e7c7bf3c5c)
+
+- _(deps)_ update dependency golangci/golangci-lint to v2.16.0 (#64) [_(4967badb)_](https://github.com/eoscloud/eoscloud-mcp/commit/4967badb288e7b7423c05c46b285ddef0143aa27)
+
+- _(deps)_ update module go.eoscloud.io/go-eoscloud to v0.8.2 (#61) [_(2ca83a86)_](https://github.com/eoscloud/eoscloud-mcp/commit/2ca83a866fd9a2c5c9c81b68f840306d95d0c2a1)
+
 # [0.21.2](https://github.com/eoscloud/eoscloud-mcp/compare/v0.21.1...v0.21.2) - 2026-12-15
 
 ### 🧹 Chore
