@@ -1,3 +1,19 @@
+# [0.21.2](https://github.com/eoscloud/eoscloud-mcp/compare/v0.21.1...v0.21.2) - 2026-12-15
+
+### 🧹 Chore
+
+- _(deps)_ update dependency goreleaser/goreleaser to v2.20.6 (#54) [_(2ae81e77)_](https://github.com/eoscloud/eoscloud-mcp/commit/2ae81e77f1ec695aa737528e7e2f4addf2ec0c47)
+
+- _(deps)_ update module github.com/mark3labs/mcp-go to v1.9.0 (#53) [_(3cd43cff)_](https://github.com/eoscloud/eoscloud-mcp/commit/3cd43cffce12c6f212786744edfb3faf7a313ee3)
+
+- _(deps)_ update module github.com/zalando/go-keyring to v0.2.9 (#58) [_(70b2644a)_](https://github.com/eoscloud/eoscloud-mcp/commit/70b2644a4fbfab7bc05bda73ce60f0f57ff93b49)
+
+- _(deps)_ update crazy-max/ghaction-import-gpg action to v7.1.0 (#55) [_(c56d75bb)_](https://github.com/eoscloud/eoscloud-mcp/commit/c56d75bb46a376950407fb93f2d59ac7e933c900)
+
+- _(deps)_ update rgonnella/releasaurus docker tag to v1.4.2 (#60) [_(7904790a)_](https://github.com/eoscloud/eoscloud-mcp/commit/7904790a6c61f4c17c12f2151f93079c2958d57d)
+
+- _(deps)_ update go toolchain directive to v1.27.5 (#56) [_(cfc65dd8)_](https://github.com/eoscloud/eoscloud-mcp/commit/cfc65dd8a19a508c8532aba29cada47a72704c80)
+
 # [0.21.1](https://github.com/eoscloud/eoscloud-mcp/compare/v0.21.0...v0.21.1) - 2026-11-30
 
 ### 🧹 Chore
