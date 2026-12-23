@@ -9,13 +9,13 @@ require (
 	github.com/spf13/viper v1.21.0
 	github.com/stretchr/testify v1.12.1
 	github.com/zalando/go-keyring v0.2.9
-	go.eoscloud.io/go-eoscloud v0.8.3
+	go.eoscloud.io/go-eoscloud v0.8.4
 	go.uber.org/mock v0.6.0
 	golang.org/x/oauth2 v0.38.0
 )
 
 require (
-	github.com/coder/websocket v1.8.16 // indirect
+	github.com/coder/websocket v1.8.17 // indirect
 	github.com/danieljoos/wincred v1.2.3 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
