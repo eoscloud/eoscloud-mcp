@@ -1,3 +1,15 @@
+# [0.21.4](https://github.com/eoscloud/eoscloud-mcp/compare/v0.21.3...v0.21.4) - 2026-12-23
+
+### 🧹 Chore
+
+- _(deps)_ update dependency goreleaser/goreleaser to v2.20.7 (#70) [_(e19ec191)_](https://github.com/eoscloud/eoscloud-mcp/commit/e19ec1918116f007a922a6a4d4273c422351315f)
+
+- _(deps)_ update module go.eoscloud.io/go-eoscloud to v0.8.4 (#71) [_(7ba37860)_](https://github.com/eoscloud/eoscloud-mcp/commit/7ba3786086d6af1cc2947314bd3e1f23377b58e0)
+
+- _(deps)_ update actions/create-github-app-token action to v3.5.0 (#67) [_(cd5732bb)_](https://github.com/eoscloud/eoscloud-mcp/commit/cd5732bbbcb62e7e70b12a40af123211505640f3)
+
+- _(deps)_ update golangci/golangci-lint-action action to v10 (#68) [_(2cb39980)_](https://github.com/eoscloud/eoscloud-mcp/commit/2cb39980c36733c611a81efc40ec75b9bb34ee8d)
+
 # [0.21.3](https://github.com/eoscloud/eoscloud-mcp/compare/v0.21.2...v0.21.3) - 2026-12-16
 
 ### 🧹 Chore
